@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+  <title>صفحتي الشخصية على الشبكة — SHBAKH</title>
+  <link rel="stylesheet" href="/css/app.css" />
+  <style>
+    html, body { overflow-y: auto; height: auto; min-height: 100%; }
+    body { padding-top: env(safe-area-inset-top, 0px); padding-bottom: calc(76px + env(safe-area-inset-bottom, 8px)); }
+    .me-shell { max-width: 720px; margin: 0 auto; padding: 14px 14px 28px; display: flex; flex-direction: column; gap: 13px; }
+    .me-hero { background: var(--bg-surface); border: 1px solid var(--border-strong); border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+    .me-hero-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .me-kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; }
+    .me-kpi { background: var(--bg-surface-2); border: 1px solid var(--border-subtle); border-radius: 10px; padding: 10px 12px; }
+    .me-page { display: none; flex-direction: column; gap: 12px; }
+    .me-page.active { display: flex; }
+    .me-grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    @media (max-width: 560px) { .me-grid2 { grid-template-columns: 1fr; } .me-kpis { grid-template-columns: 1fr 1fr; } }
+    .me-nav { position: fixed; bottom: 0; left: 0; right: 0; z-index: 100; background: var(--bg-sidebar); border-top: 1px solid var(--border-subtle); padding: 6px 10px calc(6px + env(safe-area-inset-bottom, 0px)); display: grid; grid-template-columns: repeat(4, 1fr); max-width: 720px; margin: 0 auto; }
+    .me-tab { border: none; background: transparent; color: var(--text-3); font-family: inherit; font-size: 11.5px; font-weight: 600; padding: 6px 4px; border-radius: 8px; display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; }
+    .me-tab.active { color: var(--accent-text); background: var(--accent-soft); }
+    .icon-pick-btn { width: 38px; height: 38px; border-radius: 9px; border: 1px solid var(--border-subtle); background: var(--bg-surface-2); color: var(--text-2); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
+    .icon-pick-btn.active { border-color: var(--accent); background: var(--accent-soft); color: var(--accent-text); }
+  </style>
+</head>
+<body>
+  <div class="me-shell">
+    <!-- Personal Device Hero Card -->
+    <header class="me-hero">
+      <div class="me-hero-top">
+        <div style="display:flex; align-items:center; gap:11px">
+          <div class="brand-mark" id="me-avatar-box" style="width:44px; height:44px; border-radius:11px">
+            <span data-icon="smartphone" data-size="22"></span>
+          </div>
+          <div>
+            <div style="display:flex; align-items:center; gap:7px; flex-wrap:wrap">
+              <strong style="font-size:16px" id="me-disp-name">جاري التعرف على جهازك...</strong>
+              <span class="tag tag-accent mono" id="me-ip-badge">---.---.---.---</span>
+            </div>
+            <div class="card-sub" style="margin-top:2px" id="me-model-sub">صفحتك الشخصية المستقلة والمحفوظة تلقائياً على الشبكة</div>
+          </div>
+        </div>
+        <div style="display:flex; align-items:center; gap:6px">
+          <span class="tag tag-success" id="me-conn-badge">متصل بالشبكة</span>
+          <button class="btn btn-sm" id="me-theme-btn" title="تبديل المظهر"><span id="me-theme-ico" data-icon="sun" data-size="15"></span></button>
+        </div>
+      </div>
+
+      <div class="me-kpis">
+        <div class="me-kpi">
+          <div class="kpi-label">إعلانات ومتتبعات محجوبة لجهازي</div>
+          <div class="kpi-val mono" style="font-size:20px; color:var(--success)" id="me-kpi-ads">0</div>
+        </div>
+        <div class="me-kpi">
+          <div class="kpi-label">سرعة سحب جهازي الآن</div>
+          <div class="kpi-val mono" style="font-size:20px" id="me-kpi-speed">0.00 <small style="font-size:12px">Mbps</small></div>
+        </div>
+        <div class="me-kpi">
+          <div class="kpi-label">استهلاك جلستي الحالية</div>
+          <div class="kpi-val mono" style="font-size:20px" id="me-kpi-data">0 <small style="font-size:12px">MB</small></div>
+        </div>
+      </div>
+    </header>
+
+    <!-- TAB 1: PROFILE & DEVICE OVERVIEW -->
+    <section class="me-page active" id="mep-profile">
+      <div id="me-admin-notice" class="banner banner-warn" style="display:none; font-size:12.5px">
+        <div id="me-admin-notice-txt"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <div class="card-title"><span data-icon="users" data-size="17"></span><span>تخصيص اسم وهوية جهازي (محفوظ تلقائياً)</span></div>
+            <div class="card-sub">جميع تعديلاتك مرتبطة بعنوان جهازك وتبقى محفوظة دائماً عند عودتك</div>
+          </div>
+        </div>
+        <div class="me-grid2" style="margin-bottom:10px">
+          <div>
+            <label class="field-label" for="me-name-in">اسم جوالي أو لقبي على الشبكة</label>
+            <input type="text" id="me-name-in" class="input" placeholder="مثال: جوال محمد / آيباد سارة" maxlength="32" />
+          </div>
+          <div>
+            <label class="field-label" for="me-bio-in">حالتي أو ملاحظة تعريفية</label>
+            <input type="text" id="me-bio-in" class="input" placeholder="مثال: وقت الدراسة - عدم الإزعاج" maxlength="120" />
+          </div>
+        </div>
+        <div style="margin-bottom:12px">
+          <label class="field-label">رمز الجهاز</label>
+          <div style="display:flex; gap:8px; flex-wrap:wrap" id="me-icon-picker">
+            <button type="button" class="icon-pick-btn active" data-ico="smartphone"><span data-icon="smartphone" data-size="18"></span></button>
+            <button type="button" class="icon-pick-btn" data-ico="tablet"><span data-icon="tablet" data-size="18"></span></button>
+            <button type="button" class="icon-pick-btn" data-ico="laptop"><span data-icon="laptop" data-size="18"></span></button>
+            <button type="button" class="icon-pick-btn" data-ico="desktop"><span data-icon="desktop" data-size="18"></span></button>
+            <button type="button" class="icon-pick-btn" data-ico="gamepad"><span data-icon="gamepad" data-size="18"></span></button>
+            <button type="button" class="icon-pick-btn" data-ico="tv"><span data-icon="tv" data-size="18"></span></button>
+          </div>
+        </div>
+        <button class="btn btn-primary" id="me-save-profile" style="width:100%">حفظ بيانات جهازي</button>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <div class="card-title"><span data-icon="zap" data-size="17"></span><span>فحص استجابة جهازي — NovaPing™</span></div>
+            <div class="card-sub">قِس سرعة استجابة اتصالك بالراوتر والإنترنت وسيرفر ألعاب الخليج لحظياً</div>
+          </div>
+          <button class="btn btn-primary btn-sm" id="me-ping-btn">فحص البنق الآن</button>
+        </div>
+        <div class="row-list" id="me-ping-rows">
+          <div class="row-item"><span class="card-sub">اضغط "فحص البنق الآن" لعرض زمن الاستجابة الحقيقي لجهازك</span><strong class="mono">-- ms</strong></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title"><span data-icon="activity" data-size="17"></span><span>تفاصيل اتصال جهازي الحية</span></div>
+          <button class="btn btn-sm" id="me-refresh-btn">تحديث القراءة</button>
+        </div>
+        <div class="row-list" id="me-tech-rows"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: PERSONAL MULTI-ENGINE ADBLOCKER -->
+    <section class="me-page" id="mep-adblock">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <div class="card-title"><span data-icon="shield-check" data-size="17"></span><span>مانع الإعلانات الشخصي لجهازي</span></div>
+            <div class="card-sub">حجب الإعلانات المنبثقة وإعلانات الألعاب والمتتبعات على هاتفك بدون برامج خارجية أو استنزاف للبطارية</div>
+          </div>
+          <span class="tag tag-accent mono" id="me-ab-domains-tag">0 نطاق</span>
+        </div>
+
+        <div class="me-grid2" style="margin-bottom:12px">
+          <div>
+            <label class="field-label" for="me-ab-mode">حالة مانع الإعلانات على جهازي</label>
+            <select id="me-ab-mode" class="select">
+              <option value="on">مفعل دائماً لحماية جهازي</option>
+              <option value="auto">تلقائي (يتبع الإعداد العام للشبكة)</option>
+              <option value="off">متوقف مؤقتاً على جهازي فقط</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-label" for="me-ab-aggr">مستوى قوة الفلترة</label>
+            <select id="me-ab-aggr" class="select">
+              <option value="light">خفيف — الإعلانات المنبثقة والمواقع الضارة فقط</option>
+              <option value="balanced">متوازن (موصى به) — يحجب الإعلانات دون كسر التطبيقات</option>
+              <option value="strict">صارم — أقصى حجب للإعلانات والمتتبعات والتحليلات</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field-label">فئات الحجب النشطة على جهازي:</div>
+        <div class="me-grid2" style="margin-bottom:12px">
+          <div class="row-item" style="padding:9px 12px">
+            <div><div style="font-weight:700; font-size:12.5px">إعلانات المواقع والنوافذ المنبثقة</div><div class="card-sub">لافتات وبانرات التصفح</div></div>
+            <label class="switch"><input type="checkbox" data-mecat="ads_core" checked /><span class="switch-track"></span></label>
+          </div>
+          <div class="row-item" style="padding:9px 12px">
+            <div><div style="font-weight:700; font-size:12.5px">إعلانات ألعاب وتطبيقات الجوال</div><div class="card-sub">UnityAds و AppLovin و AdMob</div></div>
+            <label class="switch"><input type="checkbox" data-mecat="mobile_game_ads" checked /><span class="switch-track"></span></label>
+          </div>
+          <div class="row-item" style="padding:9px 12px">
+            <div><div style="font-weight:700; font-size:12.5px">منع المتتبعات والتجسس</div><div class="card-sub">حماية الخصوصية ومنع التتبع</div></div>
+            <label class="switch"><input type="checkbox" data-mecat="trackers_telemetry" checked /><span class="switch-track"></span></label>
+          </div>
+          <div class="row-item" style="padding:9px 12px">
+            <div><div style="font-weight:700; font-size:12.5px">درع المواقع الخبيثة والتصيد</div><div class="card-sub">حماية من الروابط الاحتيالية</div></div>
+            <label class="switch"><input type="checkbox" data-mecat="malware_phishing" checked /><span class="switch-track"></span></label>
+          </div>
+          <div class="row-item" style="padding:9px 12px">
+            <div><div style="font-weight:700; font-size:12.5px">إعلانات الشاشات الذكية</div><div class="card-sub">إعلانات أنظمة التلفاز</div></div>
+            <label class="switch"><input type="checkbox" data-mecat="smart_tv_ads" checked /><span class="switch-track"></span></label>
+          </div>
+          <div class="row-item" style="padding:9px 12px">
+            <div><div style="font-weight:700; font-size:12.5px">إشعارات السبام المزعجة</div><div class="card-sub">نوافذ الإشعارات المضللة</div></div>
+            <label class="switch"><input type="checkbox" data-mecat="annoyances_social" checked /><span class="switch-track"></span></label>
+          </div>
+        </div>
+
+        <button class="btn btn-primary" id="me-save-ab" style="width:100%; margin-bottom:14px">حفظ وتطبيق مانع الإعلانات لجهازي</button>
+
+        <div style="padding-top:12px; border-top:1px solid var(--border-subtle)">
+          <label class="field-label">قائمتي البيضاء (استثناء موقع من مانع الإعلانات على جهازي فقط)</label>
+          <div style="display:flex; gap:8px; margin-bottom:10px">
+            <input type="text" id="me-wl-in" class="input mono" placeholder="مثال: example.com" />
+            <button class="btn" id="me-wl-add">إضافة استثناء</button>
+          </div>
+          <div class="chip-group" id="me-wl-chips"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: SELF-FOCUS & SAFE BROWSING -->
+    <section class="me-page" id="mep-focus">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <div class="card-title"><span data-icon="target" data-size="17"></span><span>وضع التركيز والحظر الاختياري لجهازي فقط</span></div>
+            <div class="card-sub">يمكنك إيقاف التطبيقات المشتتة على هاتفك أنت فقط أثناء الدراسة أو العمل دون التأثير على بقية البيت</div>
+          </div>
+        </div>
+
+        <div style="display:flex; gap:7px; align-items:center; flex-wrap:wrap; margin-bottom:12px">
+          <span class="card-sub">مؤقت تركيز سريع لجهازي:</span>
+          <button class="btn btn-sm" data-metimer="30">30 دقيقة</button>
+          <button class="btn btn-sm" data-metimer="60">ساعة كاملة</button>
+          <button class="btn btn-sm" data-metimer="120">ساعتان</button>
+          <span class="tag tag-accent mono" id="me-timer-pill" style="display:none"></span>
+          <button class="btn btn-sm btn-danger" id="me-timer-stop" style="display:none">إنهاء المؤقت</button>
+        </div>
+
+        <div class="me-grid2" style="margin-bottom:12px">
+          <div class="row-item" style="padding:9px 12px">
+            <div><div style="font-weight:700; font-size:12.5px">البحث الآمن على جهازي</div><div class="card-sub">فلترة نتائج Google و Bing</div></div>
+            <label class="switch"><input type="checkbox" id="me-safe-search" /><span class="switch-track"></span></label>
+          </div>
+          <div class="row-item" style="padding:9px 12px">
+            <div><div style="font-weight:700; font-size:12.5px">تقييد يوتيوب على جهازي</div><div class="card-sub">إخفاء المحتوى الحساس والتعليقات</div></div>
+            <label class="switch"><input type="checkbox" id="me-yt-rest" /><span class="switch-track"></span></label>
+          </div>
+        </div>
+
+        <div style="margin-bottom:12px">
+          <label class="field-label">حظر موقع معين على جهازي فقط</label>
+          <div style="display:flex; gap:8px; margin-bottom:8px">
+            <input type="text" id="me-sdom-in" class="input mono" placeholder="أدخل رابط الموقع..." />
+            <button class="btn btn-primary" id="me-sdom-add">حظر على جهازي</button>
+          </div>
+          <div class="chip-group" id="me-sdom-chips"></div>
+        </div>
+
+        <div class="field-label">التطبيقات المتاحة للتقييد الاختياري على جهازي:</div>
+        <div class="me-grid2" id="me-apps-grid"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: PERSONAL SAVED NOTES & DEVICE LOG -->
+    <section class="me-page" id="mep-notes">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <div class="card-title"><span data-icon="layers" data-size="17"></span><span>مفكرتي ومهامي المحفوظة على صفحتي</span></div>
+            <div class="card-sub">اكتب مهامك أو روابطك أو ملاحظاتك لتبقى محفوظة على صفحتك الخاصة في الشبكة</div>
+          </div>
+        </div>
+        <div style="display:flex; gap:8px; margin-bottom:12px">
+          <input type="text" id="me-note-in" class="input" placeholder="أضف ملاحظة أو مهمة جديدة..." maxlength="220" />
+          <button class="btn btn-primary" id="me-note-add"><span data-icon="plus" data-size="15"></span><span>حفظ</span></button>
+        </div>
+        <div class="row-list" id="me-notes-list"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <div class="card-title"><span data-icon="shield" data-size="17"></span><span>سجل ما تم حجبه لحماية جهازي</span></div>
+            <div class="card-sub">خاص بجهازك فقط ولا يظهر لأي مستخدم آخر</div>
+          </div>
+          <button class="btn btn-sm" id="me-clear-stats">تصفير السجل</button>
+        </div>
+        <div class="row-list" id="me-events-list"></div>
+      </div>
+    </section>
+  </div>
+
+  <nav class="me-nav">
+    <button class="me-tab active" data-mep="profile"><span data-icon="smartphone" data-size="19"></span><span>جهازي</span></button>
+    <button class="me-tab" data-mep="adblock"><span data-icon="shield-check" data-size="19"></span><span>مانع الإعلانات</span></button>
+    <button class="me-tab" data-mep="focus"><span data-icon="target" data-size="19"></span><span>التركيز</span></button>
+    <button class="me-tab" data-mep="notes"><span data-icon="layers" data-size="19"></span><span>مفكرتي والسجل</span></button>
+  </nav>
+
+  <script src="/js/icons.js"></script>
+  <script src="/js/me-app.js"></script>
+</body>
+</html>
+

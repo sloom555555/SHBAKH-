@@ -1,0 +1,18 @@
+# Dependencies & Build Outputs
+node_modules/
+release/
+android-app/build/
+
+# Private User Config, Router Passwords, Sessions & Signing Keys (NEVER commit!)
+data/config.json
+data/router-session.json
+data/window-state.json
+data/active-ui.pid
+android-app/*.p12
+android-app/*.jks
+android-app/*.keystore
+
+# Logs & OS Files
+*.log
+.DS_Store
+Thumbs.db

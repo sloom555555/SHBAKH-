@@ -1,0 +1,1602 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+  <title>SHBAKH — نظام إدارة الراوتر والشبكة</title>
+  <link rel="stylesheet" href="/css/app.css" />
+</head>
+<body>
+  <div class="desktop-root">
+    <!-- Native Windows Frameless Titlebar -->
+    <header class="win-titlebar">
+      <div class="win-titlebar-brand">
+        <img src="/icon.svg" alt="" style="width:17px; height:17px; border-radius:4px" />
+        <span>SHBAKH — نظام إدارة الراوتر والشبكة</span>
+      </div>
+      <div class="win-caption-btns">
+        <button class="win-cap-btn" id="win-tray-btn" title="إخفاء إلى منطقة الإشعارات (يستمر الحارس بالعمل)">
+          <span data-icon="chevron-down" data-size="15"></span>
+        </button>
+        <button class="win-cap-btn" id="win-min-btn" title="تصغير">
+          <span data-icon="minus" data-size="15"></span>
+        </button>
+        <button class="win-cap-btn" id="win-max-btn" title="تكبير / استعادة">
+          <span data-icon="square" data-size="13"></span>
+        </button>
+        <button class="win-cap-btn close" id="win-close-btn" title="إخفاء إلى شريط المهام">
+          <span data-icon="x" data-size="15"></span>
+        </button>
+      </div>
+    </header>
+
+    <div class="desktop-workspace">
+      <!-- Sidebar Navigation -->
+      <aside class="app-sidebar">
+        <div class="app-brand">
+          <img src="/icon.svg" alt="SHBAKH" style="width:36px; height:36px; border-radius:9px; flex-shrink:0" />
+          <div>
+            <div class="brand-name">شَبَكَة SHBAKH</div>
+            <div class="brand-meta">Huawei 5G CPE Pro 2</div>
+          </div>
+        </div>
+
+        <nav class="nav-menu" aria-label="التنقل الرئيسي">
+          <button class="nav-item active" data-page="overview" title="اختصار: Ctrl+1">
+            <span data-icon="layout-dashboard" data-size="18"></span>
+            <span>نظرة عامة</span>
+            <span class="nav-count mono" id="nav-net-pill">5G</span>
+          </button>
+          <button class="nav-item" data-page="cellular" title="اختصار: Ctrl+2">
+            <span data-icon="radio-tower" data-size="18"></span>
+            <span>الشبكة والترددات</span>
+          </button>
+          <button class="nav-item" data-page="filtering" title="اختصار: Ctrl+3">
+            <span data-icon="shield" data-size="18"></span>
+            <span>حظر المواقع والتطبيقات</span>
+            <span class="nav-count mono" id="nav-rules-count">0</span>
+          </button>
+          <button class="nav-item" data-page="pcapps" title="اختصار: Ctrl+4">
+            <span data-icon="monitor" data-size="18"></span>
+            <span>جدار برامج الكمبيوتر</span>
+            <span class="nav-count mono" id="nav-pcapps-count">0</span>
+          </button>
+          <button class="nav-item" data-page="devices" title="اختصار: Ctrl+5">
+            <span data-icon="users" data-size="18"></span>
+            <span>الأجهزة المتصلة</span>
+            <span class="nav-count mono" id="nav-devs-count">0</span>
+          </button>
+          <button class="nav-item" data-page="system" title="اختصار: Ctrl+6">
+            <span data-icon="settings" data-size="18"></span>
+            <span>الواي فاي والنظام</span>
+            <span class="nav-count mono" id="nav-sms-count" style="display:none">0</span>
+          </button>
+        </nav>
+
+        <div class="sidebar-bottom">
+          <div class="row-item" style="padding:9px 11px">
+            <span style="font-size:12px; font-weight:600; color:var(--text-2)">حارس تردد 5G التلقائي</span>
+            <label class="switch">
+              <input type="checkbox" id="side-watchdog-toggle" checked />
+              <span class="switch-track"></span>
+            </label>
+          </div>
+          <button class="btn" id="btn-open-mobile-pair" style="width:100%">
+            <span data-icon="qr-code" data-size="16"></span>
+            <span>ربط تطبيق الجوال</span>
+          </button>
+        </div>
+      </aside>
+
+      <!-- Main Content Stage -->
+      <div class="stage-wrap">
+        <header class="topbar">
+          <div class="topbar-group">
+            <div class="meta-chip">
+              <span class="status-dot" id="ws-dot"></span>
+              <span class="mono" id="top-clock">--:--:--</span>
+            </div>
+            <div class="meta-chip">
+              <span data-icon="calendar" data-size="14"></span>
+              <span id="top-hijri">--</span>
+              <span id="top-date-sep" style="opacity:0.35">|</span>
+              <span id="top-greg">--</span>
+            </div>
+            <div class="meta-chip" id="top-loc-chip" style="cursor:pointer" title="انقر لتحديد اسم المدينة يدوياً">
+              <span id="top-weather-ico" data-icon="sun" data-size="14"></span>
+              <span id="top-city">--</span>
+              <span class="mono" id="top-temp">--°C</span>
+            </div>
+          </div>
+
+          <div class="topbar-group">
+            <div class="meta-chip">
+              <span data-icon="globe" data-size="14"></span>
+              <span class="mono selectable" id="top-wan-ip">---.---.---.---</span>
+            </div>
+            <button class="btn btn-primary btn-sm" id="btn-top-boost" title="تسريع التحميل والألعاب وتفعيل سلك الإيثرنت بأعلى أولوية">
+              <span data-icon="gamepad" data-size="14"></span>
+              <span>تسريع النت والألعاب</span>
+            </button>
+            <button class="btn btn-danger btn-sm" id="btn-top-emergency" title="زر الطوارئ الآمن: إرجاع الراوتر والنظام لطبيعتهما بدون فورمات وبدون مسح الواي فاي">
+              <span data-icon="life-buoy" data-size="14"></span>
+              <span>زر الطوارئ</span>
+            </button>
+            <button class="btn btn-sm" id="btn-top-freeze" title="تجميد الإنترنت مؤقتاً عن جميع الهواتف وأجهزة المقوي مع إبقاء هذا الكمبيوتر متصلاً">
+              <span data-icon="zap" data-size="14"></span>
+              <span id="lbl-top-freeze">تجميد الشبكة</span>
+            </button>
+            <button class="btn btn-sm" id="btn-lock-app" title="قفل البرنامج والموقع بكلمة المرور (Ctrl+L)">
+              <span data-icon="lock" data-size="14"></span>
+              <span id="lbl-lock-app">قفل الواجهة</span>
+            </button>
+            <button class="btn btn-sm" id="btn-theme-toggle" title="تبديل المظهر الداكن / الفاتح (Ctrl+D)">
+              <span id="theme-ico" data-icon="sun" data-size="15"></span>
+              <span id="theme-lbl">المظهر الفاتح</span>
+            </button>
+          </div>
+        </header>
+
+        <main class="stage-scroll">
+          <!-- PAGE 1: OVERVIEW -->
+          <section class="page-view active" id="page-overview">
+            <!-- Dynamic Engine & Privilege Status Banner -->
+            <div class="banner" id="engine-status-banner">
+              <div style="display:flex; align-items:center; gap:10px">
+                <span data-icon="shield-check" data-size="18"></span>
+                <span id="engine-banner-text">جاري التحقق من حالة محرك الفلترة والاتصال بالراوتر...</span>
+              </div>
+              <div id="engine-banner-actions" style="display:flex; gap:8px"></div>
+            </div>
+
+            <div class="grid-4">
+              <div class="card">
+                <div style="display:flex; justify-content:space-between; align-items:center">
+                  <span class="kpi-label">جودة إشارة الجيل الخامس</span>
+                  <span class="tag tag-success mono" id="ov-net-tag">5G + 4G+</span>
+                </div>
+                <div style="display:flex; justify-content:space-between; align-items:baseline; margin-top:4px">
+                  <div class="kpi-val mono" id="ov-quality">--%</div>
+                  <div class="sig-bars" id="ov-sig-bars"><span></span><span></span><span></span><span></span><span></span></div>
+                </div>
+                <div class="kpi-foot">
+                  <span>SINR: <strong class="mono" id="ov-sinr">-- dB</strong></span>
+                  <span>RSRP: <strong class="mono" id="ov-rsrp">-- dBm</strong></span>
+                </div>
+              </div>
+
+              <div class="card">
+                <div style="display:flex; justify-content:space-between; align-items:center">
+                  <span class="kpi-label">سرعة التنزيل الحالية</span>
+                  <span class="tag tag-accent"><span data-icon="arrow-down" data-size="13"></span> تنزيل</span>
+                </div>
+                <div class="kpi-val mono" id="ov-dl">0.00 <small style="font-size:13px; font-weight:500">Mbps</small></div>
+                <div class="kpi-foot">أعلى ذروة مسجلة: <strong class="mono" id="ov-peak-dl">-- Mbps</strong></div>
+              </div>
+
+              <div class="card">
+                <div style="display:flex; justify-content:space-between; align-items:center">
+                  <span class="kpi-label">سرعة الرفع الحالية</span>
+                  <span class="tag tag-neutral"><span data-icon="arrow-up" data-size="13"></span> رفع</span>
+                </div>
+                <div class="kpi-val mono" id="ov-ul">0.00 <small style="font-size:13px; font-weight:500">Mbps</small></div>
+                <div class="kpi-foot">أعلى ذروة رفع: <strong class="mono" id="ov-peak-ul">-- Mbps</strong></div>
+              </div>
+
+              <div class="card">
+                <div style="display:flex; justify-content:space-between; align-items:center">
+                  <span class="kpi-label">استهلاك البيانات والباقة</span>
+                  <span class="tag tag-neutral" id="ov-carrier">STC KSA</span>
+                </div>
+                <div class="kpi-val mono" id="ov-today-gb">-- <small style="font-size:13px; font-weight:500">GB اليوم</small></div>
+                <div class="kpi-foot">الشهر: <strong class="mono" id="ov-month-tb">-- TB</strong> • الكلي: <strong class="mono" id="ov-life-tb">-- TB</strong></div>
+                <div id="ov-quota-wrap" style="display:none; margin-top:4px">
+                  <div style="display:flex; justify-content:space-between; font-size:11px; color:var(--text-2)">
+                    <span id="ov-quota-lbl">الباقة الشهرية</span>
+                    <strong class="mono" id="ov-quota-pct">0%</strong>
+                  </div>
+                  <div class="quota-track"><div class="quota-fill" id="ov-quota-bar" style="width:0%"></div></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="grid-asym">
+              <div class="card">
+                <div class="card-head">
+                  <div>
+                    <div class="card-title">
+                      <span data-icon="activity" data-size="17"></span>
+                      <span>معدل نقل البيانات اللحظي</span>
+                    </div>
+                    <div class="card-sub">قراءة مباشرة من مودم الراوتر كل 2.5 ثانية</div>
+                  </div>
+                  <div style="display:flex; gap:8px">
+                    <button class="btn btn-sm" id="btn-ov-renew-ip">
+                      <span data-icon="refresh" data-size="14"></span>
+                      <span>تجديد عنوان IP</span>
+                    </button>
+                    <button class="btn btn-sm" id="btn-ov-audio-meter">
+                      <span data-icon="volume" data-size="14"></span>
+                      <span id="lbl-audio-meter">موجّه الإشارة الصوتي</span>
+                    </button>
+                  </div>
+                </div>
+                <canvas id="traffic-canvas" height="170" style="width:100%; height:170px; display:block"></canvas>
+              </div>
+
+              <div class="card">
+                <div class="card-head">
+                  <div class="card-title">
+                    <span data-icon="shield" data-size="17"></span>
+                    <span>ملخص الشبكة والحماية</span>
+                  </div>
+                </div>
+                <div class="row-list">
+                  <div class="row-item">
+                    <span class="card-sub">التردد المثبّت حالياً</span>
+                    <strong class="mono" id="sum-band">Band 1</strong>
+                  </div>
+                  <div class="row-item">
+                    <span class="card-sub">ثبات IP الكمبيوتر والألعاب</span>
+                    <strong class="mono" id="sum-pc-ip">192.168.8.3 (ثابت)</strong>
+                  </div>
+                  <div class="row-item">
+                    <span class="card-sub">معرّف البرج والقطاع</span>
+                    <strong class="mono" id="sum-tower">--</strong>
+                  </div>
+                  <div class="row-item">
+                    <span class="card-sub">النطاقات والتطبيقات المقيدة</span>
+                    <strong class="mono" id="sum-rules">0</strong>
+                  </div>
+                  <div class="row-item">
+                    <span class="card-sub">حجب الحزم بنواة الراوتر (TCP/UDP)</span>
+                    <strong class="mono" id="sum-hw-rules">0 / 32</strong>
+                  </div>
+                  <div class="row-item">
+                    <span class="card-sub">الأجهزة عبر الراوتر المقوي</span>
+                    <strong class="mono" id="sum-ext-devs">0 جهاز</strong>
+                  </div>
+                  <div class="row-item">
+                    <span class="card-sub">الطلبات المصدودة خلال الجلسة</span>
+                    <strong class="mono" id="sum-blocked">0</strong>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <div class="card-title">
+                    <span data-icon="sliders" data-size="17"></span>
+                    <span>أنماط التشغيل السريعة ومؤقت الحظر</span>
+                  </div>
+                  <div class="card-sub">تطبيق سياسة فورية على الشبكة أو تشغيلها بمدة زمنية محددة</div>
+                </div>
+                <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap">
+                  <select id="timer-scene-sel" class="select" style="width:155px; height:30px; font-size:12px">
+                    <option value="focus">وضع التركيز</option>
+                    <option value="gaming">وضع الألعاب</option>
+                    <option value="family">الدرع العائلي</option>
+                  </select>
+                  <button class="btn btn-sm" data-start-timer="30">30 دقيقة</button>
+                  <button class="btn btn-sm" data-start-timer="60">60 دقيقة</button>
+                  <button class="btn btn-sm" data-start-timer="120">120 دقيقة</button>
+                  <span id="timer-pill" class="tag tag-accent mono" style="display:none; padding:4px 10px"></span>
+                  <button class="btn btn-sm btn-danger" id="btn-stop-timer" style="display:none">إيقاف المؤقت</button>
+                </div>
+              </div>
+
+              <div class="mode-grid">
+                <button class="mode-btn active" data-scene="normal">
+                  <div class="row-title"><span data-icon="check" data-size="16"></span><span>الوضع القياسي</span></div>
+                  <div class="row-sub">إيقاف قيود الأنماط المؤقتة مع الإبقاء على قواعدك المخصصة</div>
+                </button>
+                <button class="mode-btn" data-scene="gaming">
+                  <div class="row-title"><span data-icon="gamepad" data-size="16"></span><span>وضع الألعاب</span></div>
+                  <div class="row-sub">إيقاف تحديثات المتاجر والأنظمة بالشبكة لمنع ارتفاع زمن الاستجابة</div>
+                </button>
+                <button class="mode-btn" data-scene="focus">
+                  <div class="row-title"><span data-icon="target" data-size="16"></span><span>وضع التركيز</span></div>
+                  <div class="row-sub">حجب منصات الفيديو والتواصل على جميع الأجهزة مع استثناء هذا الكمبيوتر</div>
+                </button>
+                <button class="mode-btn" data-scene="family">
+                  <div class="row-title"><span data-icon="shield-check" data-size="16"></span><span>الدرع العائلي</span></div>
+                  <div class="row-sub">تفعيل خادم DNS العائلي الآمن وحجب المحتوى غير الملائم</div>
+                </button>
+              </div>
+
+              <!-- Automated Daily Scene Scheduler -->
+              <div style="margin-top:12px; padding-top:12px; border-top:1px solid var(--border-subtle)">
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px">
+                  <div style="font-size:12.5px; font-weight:700; display:flex; align-items:center; gap:6px">
+                    <span data-icon="clock" data-size="15"></span>
+                    <span>الجدولة اليومية التلقائية للأنماط (مثلاً وضع الألعاب عصراً أو الدرع العائلي ليلاً)</span>
+                  </div>
+                  <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap">
+                    <select id="sc-sched-scene" class="select" style="width:140px; height:30px; font-size:12px">
+                      <option value="gaming">وضع الألعاب</option>
+                      <option value="focus">وضع التركيز</option>
+                      <option value="family">الدرع العائلي</option>
+                    </select>
+                    <input type="time" id="sc-sched-start" class="input mono" value="16:00" style="width:105px; height:30px; font-size:12px" />
+                    <span class="card-sub">إلى</span>
+                    <input type="time" id="sc-sched-end" class="input mono" value="23:00" style="width:105px; height:30px; font-size:12px" />
+                    <button class="btn btn-primary btn-sm" id="btn-add-sc-sched"><span data-icon="plus" data-size="13"></span><span>جدولة يومية</span></button>
+                  </div>
+                </div>
+                <div id="sc-sched-list" class="row-list"></div>
+              </div>
+            </div>
+
+            <!-- SHBAKH APEX v7.0 SIGNATURE TECHNOLOGIES DECK -->
+            <div class="card" style="border-color: rgba(59, 130, 246, 0.35)">
+              <div class="card-head">
+                <div>
+                  <div class="card-title">
+                    <span data-icon="zap" data-size="17"></span>
+                    <span>مختبر تقنيات شَبَكة الخاصة — SHBAKH Apex v7.0</span>
+                  </div>
+                  <div class="card-sub">محركات حقيقية لقياس البنق تحت الضغط، تقوية إشارة الراوترين بدون تداخل، قنص أفضل موضع للبرج، وكشف ساحب السرعة لحظياً</div>
+                </div>
+                <span class="tag tag-accent mono">APEX v7.5</span>
+              </div>
+
+              <div class="grid-2" style="gap:10px">
+                <!-- 1. SHBAKH PulseEngine™ -->
+                <div class="row-item" style="flex-direction:column; align-items:stretch; gap:8px; padding:12px">
+                  <div style="display:flex; justify-content:space-between; align-items:center">
+                    <strong style="font-size:13px">محرّك «نبض شَبَكة» — PulseEngine™</strong>
+                    <span class="tag tag-success mono" id="apex-pulse-grade">جاهز</span>
+                  </div>
+                  <div class="card-sub">فحص Bufferbloat الحقيقي (بنق الخمول مقابل الضغط) + تقييم خط الألعاب (S+ إلى D)</div>
+                  <div style="display:flex; gap:6px; flex-wrap:wrap">
+                    <button class="btn btn-primary btn-sm" id="btn-apex-pulse" style="flex:1">فحص ضغط البنق (Bufferbloat)</button>
+                    <button class="btn btn-sm" id="btn-apex-smart" style="flex:1">الضبط الذكي الكامل</button>
+                  </div>
+                </div>
+
+                <!-- 2. DualMesh Shield™ -->
+                <div class="row-item" style="flex-direction:column; align-items:stretch; gap:8px; padding:12px">
+                  <div style="display:flex; justify-content:space-between; align-items:center">
+                    <strong style="font-size:13px">درع النطاق المزدوج — DualMesh Shield™</strong>
+                    <span class="tag tag-accent">الراوترين</span>
+                  </div>
+                  <div class="card-sub">تقوية إشارة الواي فاي وتقليل تداخل القنوات بين الراوتر الأساسي والمقوي (بدون قطع 5G أو سلك PC)</div>
+                  <div style="display:flex; gap:6px; flex-wrap:wrap">
+                    <button class="btn btn-primary btn-sm" id="btn-apex-dualmesh" style="flex:1">ضبط إشارة الراوترين</button>
+                    <button class="btn btn-sm" id="btn-apex-scan-ext" style="flex:1">مسح المقوي بالشبكة</button>
+                  </div>
+                </div>
+
+                <!-- 3. TowerLock AI™ -->
+                <div class="row-item" style="flex-direction:column; align-items:stretch; gap:8px; padding:12px">
+                  <div style="display:flex; justify-content:space-between; align-items:center">
+                    <strong style="font-size:13px">قنّاص الأبراج — TowerLock AI™</strong>
+                    <span class="tag tag-neutral mono" id="apex-tl-badge">5G Live</span>
+                  </div>
+                  <div class="card-sub">موجّه موضع الراوتر الحي (+dB فوري) + سجل تبدّل الأبراج والـ PCI بالزمن الحقيقي</div>
+                  <button class="btn btn-sm" id="btn-apex-towerlock" style="width:100%">فتح رادار وموجّه موضع الراوتر</button>
+                </div>
+
+                <!-- 4. PingGuard Live™ -->
+                <div class="row-item" style="flex-direction:column; align-items:stretch; gap:8px; padding:12px">
+                  <div style="display:flex; justify-content:space-between; align-items:center">
+                    <strong style="font-size:13px">درع طيف البنق — PingGuard Live™</strong>
+                    <span class="tag tag-warning">كاشف اللاق</span>
+                  </div>
+                  <div class="card-sub">يكشف لحظياً أي جهاز على الراوتر الأساسي أو المقوي يسبب اللاق مع تهدئة فورية</div>
+                  <button class="btn btn-sm" id="btn-apex-pingguard" style="width:100%">كشف مسبب اللاق والبنق الآن</button>
+                </div>
+
+                <!-- 5. RouterCore™ Multi-Router Matrix -->
+                <div class="row-item" style="flex-direction:column; align-items:stretch; gap:8px; padding:12px">
+                  <div style="display:flex; justify-content:space-between; align-items:center">
+                    <strong style="font-size:13px">محرك تعدد الراوترات — RouterCore™</strong>
+                    <span class="tag tag-success" id="apex-rc-badge">5 عائلات مدعومة</span>
+                  </div>
+                  <div class="card-sub">يدعم Huawei و Brovi/Zowee H155 و ZTE 5G و TP-Link والوضع الشامل مع كشف تلقائي ومستوى الدعم لكل راوتر</div>
+                  <div style="display:flex; gap:6px; flex-wrap:wrap">
+                    <button class="btn btn-primary btn-sm" id="btn-apex-routers" style="flex:1">قائمة الراوترات المدعومة والقادمة</button>
+                    <button class="btn btn-sm" id="btn-apex-detect-rtr" style="flex:1">كشف راوتري تلقائياً</button>
+                  </div>
+                </div>
+
+                <!-- 6. SHBAKH ReportCard™ -->
+                <div class="row-item" style="flex-direction:column; align-items:stretch; gap:8px; padding:12px">
+                  <div style="display:flex; justify-content:space-between; align-items:center">
+                    <strong style="font-size:13px">التقرير الفني الحي — ReportCard™</strong>
+                    <span class="tag tag-neutral">نسخ ومشاركة</span>
+                  </div>
+                  <div class="card-sub">يولّد تقريراً فنياً حقيقياً (إشارة 5G + البرج + البنق + المقوي) جاهزاً للنسخ أو الإرسال للدعم الفني</div>
+                  <button class="btn btn-sm" id="btn-apex-reportcard" style="width:100%">إنشاء ونسخ التقرير الفني الآن</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Smart Diagnostics, Auto-Game Guard, & Live Bandwidth Hog Radar -->
+            <div class="grid-2">
+              <div class="card">
+                <div class="card-head">
+                  <div>
+                    <div class="card-title">
+                      <span data-icon="stethoscope" data-size="17"></span>
+                      <span>فاحص الأعطال الذكي ودرع الألعاب التلقائي</span>
+                    </div>
+                    <div class="card-sub">يكشف تعارض الكروت وقيد التحميل وحالة الـ NAT والألعاب المفتوحة لحظياً</div>
+                  </div>
+                  <div style="display:flex; gap:6px; align-items:center">
+                    <span class="tag tag-success mono" id="doctor-score-badge">جاهز</span>
+                    <button class="btn btn-primary btn-sm" id="btn-run-doctor">
+                      <span data-icon="search" data-size="13"></span>
+                      <span>فحص شامل</span>
+                    </button>
+                  </div>
+                </div>
+
+                <div class="row-list" style="margin-bottom:10px">
+                  <div class="row-item">
+                    <div>
+                      <div class="row-title">درع الألعاب التلقائي (Auto-Game Boost)</div>
+                      <div class="row-sub" id="ag-live-lbl">يرفع أولوية الألعاب ويحدّث عنوان DMZ تلقائياً</div>
+                    </div>
+                    <label class="switch"><input type="checkbox" id="ag-enabled-chk" checked /><span class="switch-track"></span></label>
+                  </div>
+                  <div class="row-item">
+                    <div>
+                      <div class="row-title">مزامنة DMZ تلقائياً مع عنوان البي سي</div>
+                      <div class="row-sub">يضمن بقاء Open NAT حتى لو تغيّر عنوان IP أو الـ MAC</div>
+                    </div>
+                    <label class="switch"><input type="checkbox" id="ag-dmz-chk" checked /><span class="switch-track"></span></label>
+                  </div>
+                </div>
+
+                <div style="display:flex; gap:6px; margin-bottom:10px">
+                  <input type="text" id="ag-custom-exe-in" class="input mono" placeholder="أضف ملف لعبة مخصص مثل MyGame.exe..." style="flex:1; height:32px; font-size:12px" />
+                  <button class="btn btn-sm" id="btn-ag-add-exe"><span data-icon="plus" data-size="13"></span><span>إضافة</span></button>
+                </div>
+                <div id="ag-custom-list" style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:8px"></div>
+                <div id="doctor-checks-list" class="row-list"></div>
+              </div>
+
+              <div class="card">
+                <div class="card-head">
+                  <div>
+                    <div class="card-title">
+                      <span data-icon="flame" data-size="17"></span>
+                      <span>رادار سحب السرعة وحمل الراوتر المقوي</span>
+                    </div>
+                    <div class="card-sub">يعرض أكثر الأجهزة استهلاكاً حالياً وضغط سلك المقوي (100 Mbps)</div>
+                  </div>
+                  <button class="btn btn-sm" id="btn-refresh-radar">
+                    <span data-icon="refresh" data-size="13"></span>
+                    <span>تحديث</span>
+                  </button>
+                </div>
+
+                <div class="row-item" style="flex-direction:column; align-items:stretch; gap:6px; margin-bottom:10px">
+                  <div style="display:flex; justify-content:space-between; font-size:12px">
+                    <span>ضغط سلك الراوتر المقوي (<strong class="mono" id="ext-dev-cnt">0</strong> جهاز متصل)</span>
+                    <strong class="mono" id="ext-load-pct">0%</strong>
+                  </div>
+                  <div class="quota-track"><div class="quota-fill" id="ext-load-bar" style="width:0%"></div></div>
+                </div>
+
+                <div class="row-list" id="hog-list"></div>
+              </div>
+            </div>
+          </section>
+
+          <!-- PAGE 2: CELLULAR & HIDDEN BANDS -->
+          <section class="page-view" id="page-cellular">
+            <div class="page-header">
+              <div>
+                <h1 class="page-title">الشبكة الخلوية وقفل الترددات المخفي</h1>
+                <p class="page-desc">تحكم مباشر بترددات الجيل الخامس والرابع المخفية في واجهة STC مع استرجاع تلقائي آمن عند انعدام التغطية</p>
+              </div>
+              <div style="display:flex; gap:8px; flex-wrap:wrap">
+                <button class="btn btn-primary btn-sm" data-band-preset="1">تثبيت Band 1 (أفضل إشارة 5G)</button>
+                <button class="btn btn-sm" data-band-preset="5">دمج B1 + B3</button>
+                <button class="btn btn-sm" data-band-preset="7E2880800D5">استعادة الوضع التلقائي</button>
+              </div>
+            </div>
+
+            <div class="card">
+              <div style="display:flex; gap:14px; align-items:flex-end; flex-wrap:wrap; margin-bottom:16px">
+                <div style="min-width:280px; flex:1">
+                  <label class="field-label" for="cell-netmode">وضع الاتصال بالشبكة (Network Mode)</label>
+                  <select id="cell-netmode" class="select">
+                    <option value="00">تلقائي مزدوج — 5G NSA + 4G LTE (الموصى به لشبكة STC)</option>
+                    <option value="03">الجيل الرابع فقط — 4G LTE (03)</option>
+                  </select>
+                </div>
+                <button class="btn btn-primary" id="btn-save-bands">
+                  <span data-icon="check" data-size="16"></span>
+                  <span>تطبيق الترددات المحددة</span>
+                </button>
+              </div>
+
+              <div class="band-grid" id="band-grid"></div>
+            </div>
+
+            <div class="grid-2">
+              <div class="card">
+                <div class="card-head">
+                  <div class="card-title"><span data-icon="radio-tower" data-size="17"></span><span>قياسات الجيل الخامس (5G NR)</span></div>
+                  <span class="tag tag-success" id="cell-5g-tag">نشط</span>
+                </div>
+                <div class="row-list" id="cell-5g-list"></div>
+              </div>
+
+              <div class="card">
+                <div class="card-head">
+                  <div class="card-title"><span data-icon="activity" data-size="17"></span><span>قياسات التردد الحامل (4G LTE Anchor)</span></div>
+                  <span class="tag tag-neutral mono" id="cell-enb-tag">eNB --</span>
+                </div>
+                <div class="row-list" id="cell-4g-list"></div>
+              </div>
+            </div>
+          </section>
+
+          <!-- PAGE 3: DOMAIN & NETWORK APP FILTERING -->
+          <section class="page-view" id="page-filtering">
+            <div class="page-header">
+              <div>
+                <h1 class="page-title">حظر المواقع وتطبيقات الشبكة</h1>
+                <p class="page-desc">حظر فعلي متعدد الطبقات عبر نواة الراوتر (IPv4 / IPv6 / QUIC) وخادم DNS المحلي على الراوترين مع حظر الميزات الفرعية واكتشاف النطاقات المرتبطة</p>
+              </div>
+              <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap">
+                <span class="tag tag-accent mono" id="hw-packet-tag" title="قواعد إسقاط الحزم الفورية داخل جدار حماية الراوتر">نواة الحزم: 0 / 32</span>
+                <span class="tag tag-neutral" id="router-dns-state-tag">فحص حالة الراوتر...</span>
+                <button class="btn btn-primary btn-sm" id="btn-enable-router-dns">تفعيل الفلتر على الراوترين</button>
+                <button class="btn btn-sm" id="btn-force-wifi-sync" title="يعيد ربط هواتف الواي فاي خلال ثانيتين لتطبيق الحظر وتجديد DNS فوراً">
+                  <span data-icon="zap" data-size="14"></span>
+                  <span>فرض التحديث الفوري للهواتف</span>
+                </button>
+                <button class="btn btn-sm" id="btn-disable-router-dns">إرجاع DNS الافتراضي</button>
+              </div>
+            </div>
+
+            <!-- Hardware Anti-Bypass & Safe Content Shields -->
+            <div class="card" style="padding:12px 16px">
+              <div class="grid-4">
+                <div class="row-item" style="padding:8px 11px">
+                  <div>
+                    <div style="font-size:12.5px; font-weight:700">درع منع تحايل IPv6</div>
+                    <div class="card-sub">يمنع الهواتف من تجاوز الحظر عبر IPv6</div>
+                  </div>
+                  <label class="switch"><input type="checkbox" id="chk-ipv6-shield" checked /><span class="switch-track"></span></label>
+                </div>
+                <div class="row-item" style="padding:8px 11px">
+                  <div>
+                    <div style="font-size:12.5px; font-weight:700">قفل أنفاق QUIC (UDP 443)</div>
+                    <div class="card-sub">يمنع تحايل التطبيقات والمتصفحات المشفر</div>
+                  </div>
+                  <label class="switch"><input type="checkbox" id="chk-quic-block" checked /><span class="switch-track"></span></label>
+                </div>
+                <div class="row-item" style="padding:8px 11px">
+                  <div>
+                    <div style="font-size:12.5px; font-weight:700">البحث الآمن الإجباري</div>
+                    <div class="card-sub">تصفية نتائج Google و Bing تلقائياً</div>
+                  </div>
+                  <label class="switch"><input type="checkbox" id="chk-safe-search" /><span class="switch-track"></span></label>
+                </div>
+                <div class="row-item" style="padding:8px 11px">
+                  <div>
+                    <div style="font-size:12.5px; font-weight:700">تقييد يوتيوب الرسمي</div>
+                    <div class="card-sub">إخفاء المحتوى الحساس والتعليقات</div>
+                  </div>
+                  <label class="switch"><input type="checkbox" id="chk-yt-restrict" /><span class="switch-track"></span></label>
+                </div>
+              </div>
+              <div class="grid-2" style="margin-top:8px">
+                <div class="row-item" style="padding:8px 11px">
+                  <div>
+                    <div style="font-size:12.5px; font-weight:700">قفل نقطة وصول الراوتر على IPv4 فقط (منع تسريب DNS عبر IPv6)</div>
+                    <div class="card-sub">يمنع هواتف الآيفون والأندرويد من تجاوز حظر تيك توك وإنستغرام عبر بوابة الراوتر IPv6</div>
+                  </div>
+                  <label class="switch"><input type="checkbox" id="chk-apn-ipv4" checked /><span class="switch-track"></span></label>
+                </div>
+                <div class="row-item" style="padding:8px 11px">
+                  <div>
+                    <div style="font-size:12.5px; font-weight:700">استرجاع DNS الراوتر تلقائياً عند إغلاق البرنامج</div>
+                    <div class="card-sub">يحافظ على سرعة الإنترنت في الهواتف مع استمرار قواعد الحظر داخل نواة الراوتر بعد إطفاء الكمبيوتر</div>
+                  </div>
+                  <label class="switch"><input type="checkbox" id="chk-restore-dns-exit" checked /><span class="switch-track"></span></label>
+                </div>
+              </div>
+            </div>
+
+            <div class="seg-tabs">
+              <button class="seg-btn active" data-fsub="domains">حظر المواقع والنطاقات المرتبطة</button>
+              <button class="seg-btn" data-fsub="netapps">تطبيقات الشبكة والميزات الفرعية</button>
+              <button class="seg-btn" data-fsub="adblock">مانع الإعلانات المتعدد</button>
+              <button class="seg-btn" data-fsub="inspector">فاحص الحظر المباشر</button>
+              <button class="seg-btn" data-fsub="logs">سجل الحظر المباشر</button>
+            </div>
+
+            <!-- Sub-view A: Domains + Related Domain Discovery -->
+            <div id="fsub-domains" class="card">
+              <div class="grid-3" style="margin-bottom:10px">
+                <div>
+                  <label class="field-label" for="dom-input">الرابط أو اسم النطاق (Domain / URL)</label>
+                  <input type="text" id="dom-input" class="input mono" placeholder="tiktok.com أو https://kick.com" />
+                </div>
+                <div>
+                  <label class="field-label" for="dom-mode">نطاق التطبيق</label>
+                  <select id="dom-mode" class="select">
+                    <option value="all">حظر على الشبكة كاملة (جميع الأجهزة)</option>
+                    <option value="except">حظر على الجميع باستثناء أجهزة محددة</option>
+                    <option value="only">حظر على أجهزة محددة فقط</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="field-label" for="dom-note">ملاحظة وإجراءات الإضافة</label>
+                  <div style="display:flex; gap:8px">
+                    <input type="text" id="dom-note" class="input" placeholder="وصف مختصر..." />
+                    <button class="btn" id="btn-discover-dom" title="البحث عن النطاقات والخوادم المرتبطة بالموقع عبر شهادة SSL وبنية المنصة">
+                      <span data-icon="search" data-size="15"></span>
+                      <span>اكتشاف المرتبط</span>
+                    </button>
+                    <button class="btn btn-primary" id="btn-add-domain">
+                      <span data-icon="plus" data-size="16"></span>
+                      <span>حظر</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="row-item" style="padding:8px 12px; margin-bottom:12px; background:var(--bg-surface-2)">
+                <div style="display:flex; align-items:center; gap:8px">
+                  <span data-icon="link" data-size="15"></span>
+                  <div>
+                    <div style="font-size:12.5px; font-weight:600">اكتشاف وحظر جميع الروابط والنطاقات المرتبطة بالموقع تلقائياً (اختياري)</div>
+                    <div class="card-sub">يفحص شهادة SSL الرسمية وخوادم الوسائط والـ API التابعة للموقع ويحظرها معه دفعة واحدة</div>
+                  </div>
+                </div>
+                <label class="switch"><input type="checkbox" id="dom-auto-related" /><span class="switch-track"></span></label>
+              </div>
+
+              <div id="dom-discovered-panel" style="display:none; padding:12px; border-radius:9px; background:var(--bg-surface-2); border:1px solid var(--border-strong); margin-bottom:14px">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px">
+                  <div class="field-label" style="margin:0" id="dom-disc-title">النطاقات المرتبطة المكتشفة:</div>
+                  <div style="display:flex; gap:6px">
+                    <button class="btn btn-sm" id="btn-disc-sel-all">تحديد الكل</button>
+                    <button class="btn btn-sm" id="btn-disc-clear">إخفاء</button>
+                  </div>
+                </div>
+                <div class="chip-group" id="dom-discovered-chips"></div>
+              </div>
+
+              <div id="dom-device-picker" style="display:none; padding:12px; border-radius:9px; background:var(--bg-surface-2); border:1px solid var(--border-subtle); margin-bottom:14px">
+                <div class="field-label" id="dom-picker-lbl">حدد الأجهزة المستثناة:</div>
+                <div class="chip-group" id="dom-device-chips"></div>
+              </div>
+
+              <div class="row-list" id="dom-rules-list"></div>
+            </div>
+
+            <!-- Sub-view B: Network Apps -->
+            <div id="fsub-netapps" style="display:none; flex-direction:column; gap:14px">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap">
+                <div class="seg-tabs">
+                  <button class="seg-btn active" data-appcat="all">الكل</button>
+                  <button class="seg-btn" data-appcat="social">تواصل اجتماعي</button>
+                  <button class="seg-btn" data-appcat="video">فيديو وبث مباشر</button>
+                  <button class="seg-btn" data-appcat="gaming">ألعاب</button>
+                  <button class="seg-btn" data-appcat="updates">متاجر وتحديثات</button>
+                </div>
+                <button class="btn btn-primary btn-sm" id="btn-new-custom-app">
+                  <span data-icon="plus" data-size="15"></span>
+                  <span>إضافة تطبيق مخصص</span>
+                </button>
+              </div>
+
+              <div class="app-cards-grid" id="netapps-grid"></div>
+            </div>
+
+            <!-- Sub-view E: Multi-Engine & Multi-List Network AdBlocker -->
+            <div id="fsub-adblock" style="display:none; flex-direction:column; gap:14px">
+              <div class="card">
+                <div class="card-head">
+                  <div style="display:flex; align-items:center; gap:12px">
+                    <div class="brand-mark" style="background:var(--success-soft); color:var(--success)">
+                      <span data-icon="shield-check" data-size="20"></span>
+                    </div>
+                    <div>
+                      <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap">
+                        <div class="card-title" style="margin:0">محرك مانع الإعلانات الشبكي المتعدد (Multi-Engine AdBlocker)</div>
+                        <span class="tag tag-accent mono" id="ab-loaded-pill">0 نطاق محمل</span>
+                        <span class="tag tag-success mono" id="ab-blocked-pill">0 إعلان مصدود</span>
+                      </div>
+                      <div class="card-sub">يحجب إعلانات المواقع والألعاب والمتتبعات والشاشات الذكية والمواقع الضارة على كافة هواتف الشبكة بدون أي برامج إضافية</div>
+                    </div>
+                  </div>
+                  <div style="display:flex; align-items:center; gap:10px">
+                    <button class="btn btn-sm" id="btn-ab-refresh-lists">
+                      <span data-icon="refresh" data-size="14"></span>
+                      <span id="lbl-ab-refresh">تحديث قوائم الإعلانات الآن</span>
+                    </button>
+                    <label class="switch"><input type="checkbox" id="ab-master-enable" /><span class="switch-track"></span></label>
+                  </div>
+                </div>
+
+                <div class="grid-4" style="margin-bottom:12px">
+                  <div>
+                    <label class="field-label" for="ab-aggr-sel">مستوى قوة الفلترة</label>
+                    <select id="ab-aggr-sel" class="select">
+                      <option value="light">خفيف — إعلانات منبثقة ومواقع ضارة فقط</option>
+                      <option value="balanced" selected>متوازن (موصى به) — شامل بدون كسر المواقع</option>
+                      <option value="strict">صارم — أقصى حجب للإعلانات والمتتبعات والتحليلات</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="field-label" for="ab-upstream-sel">محرك DNS المساند</label>
+                    <select id="ab-upstream-sel" class="select">
+                      <option value="isp_fast">السرعة القصوى (STC + محرك SHBAKH المحلي)</option>
+                      <option value="adguard_ads">مضاعف الإعلانات (AdGuard DNS السحابي + SHBAKH)</option>
+                      <option value="adguard_family">إعلانات + حماية عائلية (AdGuard Family)</option>
+                      <option value="cloudflare_malware">حماية البرمجيات الخبيثة (Cloudflare 1.1.1.2)</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="field-label" for="ab-resp-sel">نوع استجابة الحجب</label>
+                    <select id="ab-resp-sel" class="select">
+                      <option value="zero_ip">0.0.0.0 — رد صفري صامت (الأسرع)</option>
+                      <option value="nxdomain">NXDOMAIN — نطاق غير موجود</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="field-label" for="ab-scope-sel">نطاق تطبيق مانع الإعلانات</label>
+                    <select id="ab-scope-sel" class="select">
+                      <option value="all">جميع الأجهزة على الراوترين</option>
+                      <option value="except">الجميع باستثناء أجهزة محددة</option>
+                      <option value="only">أجهزة محددة فقط</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div id="ab-dev-picker" style="display:none; padding:10px 12px; border-radius:9px; background:var(--bg-surface-2); border:1px solid var(--border-subtle); margin-bottom:12px">
+                  <div class="field-label">اختر الأجهزة المعنية بالنطاق المحدد:</div>
+                  <div class="chip-group" id="ab-dev-chips"></div>
+                </div>
+
+                <div class="row-item" style="padding:9px 12px; margin-bottom:12px">
+                  <div>
+                    <div style="font-size:12.5px; font-weight:700">السماح لكل مستخدم بتخصيص مانع إعلانات جواله من صفحته الشخصية (/me)</div>
+                    <div class="card-sub">يتيح لأفراد البيت تشغيل أو إيقاف فئات معينة أو إضافة استثناء لمتصفح جوالهم فقط دون التأثير على الشبكة</div>
+                  </div>
+                  <label class="switch"><input type="checkbox" id="ab-allow-user" checked /><span class="switch-track"></span></label>
+                </div>
+
+                <div class="field-label">فئات الحجب المستقلة (يمكنك تفعيل أو تعطيل أي فئة على حدة):</div>
+                <div class="grid-3" id="ab-categories-grid">
+                  <div class="row-item" style="padding:10px 12px">
+                    <div>
+                      <div style="font-weight:700; font-size:12.5px">إعلانات المواقع والنوافذ المنبثقة</div>
+                      <div class="card-sub">DoubleClick, AdSense, PopAds, Taboola</div>
+                    </div>
+                    <label class="switch"><input type="checkbox" data-ab-cat="ads_core" checked /><span class="switch-track"></span></label>
+                  </div>
+                  <div class="row-item" style="padding:10px 12px">
+                    <div>
+                      <div style="font-weight:700; font-size:12.5px">إعلانات ألعاب وتطبيقات الجوال</div>
+                      <div class="card-sub">UnityAds, AppLovin, IronSource, AdMob</div>
+                    </div>
+                    <label class="switch"><input type="checkbox" data-ab-cat="mobile_game_ads" checked /><span class="switch-track"></span></label>
+                  </div>
+                  <div class="row-item" style="padding:10px 12px">
+                    <div>
+                      <div style="font-weight:700; font-size:12.5px">منع المتتبعات وإعلانات شاومي وسامسونج</div>
+                      <div class="card-sub">AppsFlyer, Adjust, MIUI Ads, Telemetry</div>
+                    </div>
+                    <label class="switch"><input type="checkbox" data-ab-cat="trackers_telemetry" checked /><span class="switch-track"></span></label>
+                  </div>
+                  <div class="row-item" style="padding:10px 12px">
+                    <div>
+                      <div style="font-weight:700; font-size:12.5px">إعلانات الشاشات الذكية (Smart TV)</div>
+                      <div class="card-sub">Samsung TV, LG WebOS, Roku, Android TV</div>
+                    </div>
+                    <label class="switch"><input type="checkbox" data-ab-cat="smart_tv_ads" checked /><span class="switch-track"></span></label>
+                  </div>
+                  <div class="row-item" style="padding:10px 12px">
+                    <div>
+                      <div style="font-weight:700; font-size:12.5px">درع المواقع الخبيثة والتصيد والتعدين</div>
+                      <div class="card-sub">URLHaus Malware, Scam &amp; Cryptominers</div>
+                    </div>
+                    <label class="switch"><input type="checkbox" data-ab-cat="malware_phishing" checked /><span class="switch-track"></span></label>
+                  </div>
+                  <div class="row-item" style="padding:10px 12px">
+                    <div>
+                      <div style="font-weight:700; font-size:12.5px">إشعارات السبام وبيكسلات التتبع</div>
+                      <div class="card-sub">Push Spam, Social Ad Pixels</div>
+                    </div>
+                    <label class="switch"><input type="checkbox" data-ab-cat="annoyances_social" checked /><span class="switch-track"></span></label>
+                  </div>
+                </div>
+              </div>
+
+              <div class="grid-2">
+                <div class="card">
+                  <div class="card-head">
+                    <div>
+                      <div class="card-title"><span data-icon="layers" data-size="17"></span><span>مصادر قوائم الإعلانات العالمية والمخصصة</span></div>
+                      <div class="card-sub">اختر عدة قوائم عالمية لدمجها تلقائياً أو أضف رابط قائمة Hosts/AdBlock خارجية</div>
+                    </div>
+                  </div>
+                  <div class="row-list" id="ab-sources-list" style="margin-bottom:12px"></div>
+                  <div style="display:flex; gap:6px">
+                    <input type="text" id="ab-cust-name" class="input" placeholder="اسم القائمة..." style="width:130px" />
+                    <input type="text" id="ab-cust-url" class="input mono" placeholder="https://.../hosts.txt" style="flex:1" />
+                    <button class="btn btn-primary btn-sm" id="btn-ab-add-list">إضافة</button>
+                  </div>
+                </div>
+
+                <div class="card">
+                  <div class="card-head">
+                    <div>
+                      <div class="card-title"><span data-icon="sliders" data-size="17"></span><span>القائمة البيضاء والسوداء لمانع الإعلانات</span></div>
+                      <div class="card-sub">استثنِ أي نطاق من حجب الإعلانات أو أضف خادم إعلانات إضافي يدوياً</div>
+                    </div>
+                  </div>
+                  <div style="margin-bottom:14px">
+                    <label class="field-label">القائمة البيضاء العامة (مستثناة دائماً من مانع الإعلانات)</label>
+                    <div style="display:flex; gap:6px; margin-bottom:8px">
+                      <input type="text" id="ab-wl-in" class="input mono" placeholder="مثال: reward.example.com" />
+                      <button class="btn btn-sm" id="btn-ab-wl-add">استثناء</button>
+                    </div>
+                    <div class="chip-group" id="ab-wl-chips"></div>
+                  </div>
+                  <div>
+                    <label class="field-label">القائمة السوداء الإضافية (نطاقات إعلانية مضافة يدوياً)</label>
+                    <div style="display:flex; gap:6px; margin-bottom:8px">
+                      <input type="text" id="ab-bl-in" class="input mono" placeholder="مثال: ads.badsite.net" />
+                      <button class="btn btn-primary btn-sm" id="btn-ab-bl-add">حظر إعلاني</button>
+                    </div>
+                    <div class="chip-group" id="ab-bl-chips"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Sub-view D: Live Block Verifier & Device DNS Activity -->
+            <div id="fsub-inspector" class="grid-2" style="display:none">
+              <div class="card">
+                <div class="card-head">
+                  <div>
+                    <div class="card-title"><span data-icon="search" data-size="17"></span><span>فاحص التحقق الفعلي من الحظر</span></div>
+                    <div class="card-sub">يختبر قرار DNS، وقواعد نواة الراوتر، واتصال الحزم الحقيقي على المنفذ 443</div>
+                  </div>
+                </div>
+                <div style="display:flex; gap:8px; margin-bottom:14px">
+                  <input type="text" id="insp-domain-in" class="input mono" placeholder="مثال: tiktok.com أو webcast.tiktok.com" />
+                  <button class="btn btn-primary" id="btn-run-inspect">فحص الآن</button>
+                </div>
+                <div id="insp-result-box" class="row-list">
+                  <div class="empty-state">أدخل أي نطاق أو رابط للتحقق العملي من حالة حظره في الشبكة والراوتر.</div>
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="card-head">
+                  <div>
+                    <div class="card-title"><span data-icon="activity" data-size="17"></span><span>رادار طلبات DNS للأجهزة</span></div>
+                    <div class="card-sub">يعرض أكثر الأجهزة نشاطاً ومحاولات الوصول المحجوبة بالجلسة</div>
+                  </div>
+                </div>
+                <div class="row-list" id="dns-top-devs-list"></div>
+              </div>
+            </div>
+
+            <!-- Sub-view C: Blocked Feed -->
+            <div id="fsub-logs" class="card" style="display:none">
+              <div class="card-head">
+                <div>
+                  <div class="card-title">سجل الطلبات المحجوبة في الوقت الفعلي</div>
+                  <div class="card-sub">يعرض الجهاز والنطاق والسبب الذي تم منعه عبر خادم الفلترة المحلي</div>
+                </div>
+                <button class="btn btn-sm" id="btn-clear-logs">مسح السجل</button>
+              </div>
+              <div class="row-list" id="dns-logs-list"></div>
+            </div>
+          </section>
+
+          <!-- PAGE 4: PC FIREWALL & PROCESS BLOCKER -->
+          <section class="page-view" id="page-pcapps">
+            <div class="page-header">
+              <div>
+                <h1 class="page-title">جدار حماية وحارس برامج الكمبيوتر</h1>
+                <p class="page-desc">منع أي برنامج على هذا الكمبيوتر من الاتصال بالإنترنت/التحميل عبر جدار حماية Windows أو منع تشغيله نهائياً</p>
+              </div>
+              <button class="btn btn-sm" id="btn-refresh-pcapps">
+                <span data-icon="refresh" data-size="14"></span>
+                <span>تحديث قائمة البرامج النشطة</span>
+              </button>
+            </div>
+
+            <div class="card">
+              <div class="grid-3" style="margin-bottom:16px">
+                <div>
+                  <label class="field-label" for="pc-name-in">اسم البرنامج</label>
+                  <input type="text" id="pc-name-in" class="input" placeholder="مثال: Steam" />
+                </div>
+                <div>
+                  <label class="field-label" for="pc-path-in">المسار الكامل لملف البرنامج (.exe)</label>
+                  <div style="display:flex; gap:6px">
+                    <input type="text" id="pc-path-in" class="input mono" placeholder="C:\Program Files\...\app.exe" />
+                    <button class="btn" id="btn-browse-exe" title="اختيار ملف من الكمبيوتر">
+                      <span data-icon="folder" data-size="15"></span>
+                      <span>استعراض</span>
+                    </button>
+                  </div>
+                </div>
+                <div style="display:flex; align-items:flex-end; gap:8px">
+                  <button class="btn btn-primary" id="btn-pc-block-net" style="flex:1">حظر الإنترنت والتحميل</button>
+                  <button class="btn btn-danger" id="btn-pc-block-run" style="flex:1">منع التشغيل نهائياً</button>
+                </div>
+              </div>
+
+              <div class="card-title" style="margin-bottom:10px">القواعد المطبقة على هذا الكمبيوتر</div>
+              <div class="row-list" id="pc-rules-list"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <div class="card-title">البرامج النشطة حالياً على النظام</div>
+                  <div class="card-sub">انقر لتقييد الاتصال بالإنترنت أو إيقاف تشغيل البرنامج فوراً</div>
+                </div>
+                <input type="text" id="pc-search-in" class="input" placeholder="بحث في البرامج النشطة..." style="width:240px; height:32px" />
+              </div>
+              <div class="app-cards-grid" id="pc-running-grid"></div>
+            </div>
+          </section>
+
+          <!-- PAGE 5: CONNECTED DEVICES & HARDWARE TIME SCHEDULES -->
+          <section class="page-view" id="page-devices">
+            <div class="page-header">
+              <div>
+                <h1 class="page-title">الأجهزة المتصلة والجدولة الزمنية</h1>
+                <p class="page-desc">مراقبة الاستهلاك اللحظي وكشف ساحب السرعة على الراوترين، قطع الاتصال الفوري، وجدولة أوقات قطع الإنترنت عتادياً</p>
+              </div>
+              <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap">
+                <span class="tag tag-accent" id="devs-top-hog-pill">أعلى سحب حالي: --</span>
+                <span class="tag tag-neutral" id="devs-pri-pill">الراوتر الأساسي: --</span>
+                <span class="tag tag-warning" id="devs-ext-pill">الراوتر المقوي: --</span>
+                <input type="text" id="dev-search-in" class="input" placeholder="بحث بالاسم أو IP أو MAC..." style="width:210px; height:34px" />
+                <button class="btn btn-sm" id="btn-refresh-devs">
+                  <span data-icon="refresh" data-size="14"></span>
+                  <span>تحديث</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="seg-tabs">
+              <button class="seg-btn active" data-dsub="list">الأجهزة المتصلة حالياً</button>
+              <button class="seg-btn" data-dsub="portal">بوابة الصفحات الشخصية للأجهزة (/me)</button>
+              <button class="seg-btn" data-dsub="schedules">جدولة قطع الإنترنت بالأوقات (محفوظة داخل الراوتر)</button>
+            </div>
+
+            <div class="card" id="dsub-list">
+              <div class="row-list" id="devices-list"></div>
+            </div>
+
+            <!-- Self-Service Member Portal Management -->
+            <div id="dsub-portal" style="display:none; flex-direction:column; gap:14px">
+              <div class="grid-asym">
+                <div class="card">
+                  <div class="card-head">
+                    <div>
+                      <div class="card-title"><span data-icon="globe" data-size="17"></span><span>بوابة الصفحات الشخصية لأفراد الشبكة</span></div>
+                      <div class="card-sub">أي شخص متصل بالشبكة يفتح الرابط تفتح له صفحته المستقلة تلقائياً حسب عنوان الـ IP واسم جواله مع حفظ كامل إعداداته وملاحظاته</div>
+                    </div>
+                    <label class="switch"><input type="checkbox" id="portal-enable-chk" checked /><span class="switch-track"></span></label>
+                  </div>
+                  <div class="grid-3" style="margin-bottom:12px">
+                    <div class="row-item" style="padding:9px 11px">
+                      <span style="font-size:12.5px; font-weight:600">تخصيص مانع إعلاناتهم الشخصي</span>
+                      <label class="switch"><input type="checkbox" id="portal-allow-ab" checked /><span class="switch-track"></span></label>
+                    </div>
+                    <div class="row-item" style="padding:9px 11px">
+                      <span style="font-size:12.5px; font-weight:600">مؤقت التركيز والحظر الذاتي</span>
+                      <label class="switch"><input type="checkbox" id="portal-allow-self" checked /><span class="switch-track"></span></label>
+                    </div>
+                    <div class="row-item" style="padding:9px 11px">
+                      <span style="font-size:12.5px; font-weight:600">تعديل اسم وهوية جوالهم</span>
+                      <label class="switch"><input type="checkbox" id="portal-allow-name" checked /><span class="switch-track"></span></label>
+                    </div>
+                  </div>
+                  <div class="row-title" style="margin-bottom:8px">الصفحات الشخصية النشطة والمحفوظة حالياً:</div>
+                  <div class="row-list" id="portal-profiles-list"></div>
+                </div>
+
+                <div class="card" style="display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; gap:10px">
+                  <span class="tag tag-success">بدون كلمة مرور إدارية</span>
+                  <div style="font-size:15px; font-weight:700">باركود ورابط البوابة الشخصية للعائلة</div>
+                  <p class="card-sub">شارك هذا الباركود أو الرابط مع أي شخص في البيت ليفتح صفحته الخاصة بجواله فوراً.</p>
+                  <div style="padding:12px; border-radius:12px; background:#0f172a; border:1px solid var(--border-strong)">
+                    <img id="portal-qr-img" alt="Portal QR" style="width:155px; height:155px; display:block" />
+                  </div>
+                  <div class="row-item" style="width:100%; justify-content:space-between">
+                    <span class="card-sub">الرابط المباشر:</span>
+                    <strong class="mono selectable" id="portal-url-lbl">http://192.168.8.3:3888/me</strong>
+                  </div>
+                  <div class="row-item" style="width:100%; justify-content:space-between">
+                    <span class="card-sub">الرابط المختصر:</span>
+                    <strong class="mono selectable" style="color:var(--accent-text)">http://my.shbakh</strong>
+                  </div>
+                  <div style="display:flex; gap:8px; width:100%">
+                    <button class="btn btn-primary btn-sm" id="btn-copy-portal-url" style="flex:1">نسخ الرابط للمشاركة</button>
+                    <a class="btn btn-sm" href="/me" target="_blank" style="flex:1; text-decoration:none">معاينة صفحتي الآن</a>
+                  </div>
+                  <button class="btn btn-sm" id="btn-fix-portal-domain" style="width:100%">إصلاح وتفعيل نطاق http://my.shbakh (جدار الحماية + IPv6 + DNS)</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="card" id="dsub-schedules" style="display:none">
+              <div class="card-head">
+                <div>
+                  <div class="card-title"><span data-icon="clock" data-size="17"></span><span>قواعد الجدولة الزمنية العتادية (Parental Time Control)</span></div>
+                  <div class="card-sub">تُحفظ مباشرة في ذاكرة الراوتر وتعمل تلقائياً حتى لو كان جهاز الكمبيوتر مغلقاً</div>
+                </div>
+              </div>
+              <div class="grid-4" style="margin-bottom:14px">
+                <div>
+                  <label class="field-label" for="sch-dev-sel">الجهاز المستهدف</label>
+                  <select id="sch-dev-sel" class="select"></select>
+                </div>
+                <div>
+                  <label class="field-label" for="sch-start">وقت بدء الحظر</label>
+                  <input type="time" id="sch-start" class="input mono" value="23:00" />
+                </div>
+                <div>
+                  <label class="field-label" for="sch-end">وقت انتهاء الحظر</label>
+                  <input type="time" id="sch-end" class="input mono" value="06:30" />
+                </div>
+                <div>
+                  <label class="field-label" for="sch-week">أيام التكرار</label>
+                  <div style="display:flex; gap:8px">
+                    <select id="sch-week" class="select">
+                      <option value="1111111">يومياً (طوال الأسبوع)</option>
+                      <option value="1111001">أيام الدراسة والعمل (الأحد - الخميس)</option>
+                      <option value="0000110">عطلة نهاية الأسبوع (الجمعة والسبت)</option>
+                    </select>
+                    <button class="btn btn-primary" id="btn-add-schedule">إضافة</button>
+                  </div>
+                </div>
+              </div>
+              <div class="row-list" id="schedules-list"></div>
+            </div>
+          </section>
+
+          <!-- PAGE 6: WI-FI, DIAGNOSTICS, SMS & SYSTEM -->
+          <section class="page-view" id="page-system">
+            <div class="page-header">
+              <div>
+                <h1 class="page-title">إعدادات الواي فاي والتشخيص والنظام</h1>
+                <p class="page-desc">ضبط شبكات Wi-Fi 6 والأمان، قياس السرعة وزمن الاستجابة، رسائل الشريحة، وربط تطبيق الجوال</p>
+              </div>
+            </div>
+
+            <div class="seg-tabs">
+              <button class="seg-btn active" data-ssub="wifi">الواي فاي والأمان</button>
+              <button class="seg-btn" data-ssub="diag">اختبار السرعة والبينق</button>
+              <button class="seg-btn" data-ssub="sms">رسائل الشريحة وتطبيق الجوال</button>
+              <button class="seg-btn" data-ssub="prefs">إعدادات النظام والنسخ الاحتياطي</button>
+            </div>
+
+            <!-- System Sub 1: Wi-Fi & Security -->
+            <div id="ssub-wifi" class="grid-2">
+              <div class="card">
+                <div class="card-head">
+                  <div class="card-title"><span data-icon="wifi" data-size="17"></span><span>شبكات الواي فاي (Wi-Fi 6)</span></div>
+                </div>
+                <div class="row-list">
+                  <div class="row-item">
+                    <div>
+                      <div class="row-title">شبكة 2.4 GHz (<span class="mono" id="w24-ssid">KSA_STC</span>)</div>
+                      <div class="row-sub">تغطية بعيدة المدى</div>
+                    </div>
+                    <label class="switch"><input type="checkbox" id="w24-enable" checked /><span class="switch-track"></span></label>
+                  </div>
+                  <div class="row-item">
+                    <span>نمط تشغيل 2.4 GHz</span>
+                    <select id="w24-mode" class="select" style="width:190px">
+                      <option value="b/g/n/ax">802.11 b/g/n/ax (Wi-Fi 6)</option>
+                      <option value="b/g/n">802.11 b/g/n</option>
+                    </select>
+                  </div>
+                  <div class="row-item">
+                    <div>
+                      <div class="row-title">شبكة 5 GHz (<span class="mono" id="w5-ssid">KSA_STC_5G</span>)</div>
+                      <div class="row-sub">سرعة قصوى للأجهزة القريبة</div>
+                    </div>
+                    <label class="switch"><input type="checkbox" id="w5-enable" checked /><span class="switch-track"></span></label>
+                  </div>
+                  <div class="row-item">
+                    <span>عرض النطاق لتردد 5 GHz</span>
+                    <select id="w5-bw" class="select" style="width:190px">
+                      <option value="80">80 MHz (مستقر دون انقطاع DFS)</option>
+                      <option value="160">160 MHz</option>
+                      <option value="40">40 MHz</option>
+                      <option value="20">20 MHz</option>
+                    </select>
+                  </div>
+                </div>
+                <button class="btn btn-primary" id="btn-save-wifi" style="width:100%; margin-top:14px">حفظ إعدادات الواي فاي</button>
+
+                <div style="margin-top:16px; padding-top:14px; border-top:1px solid var(--border-subtle)">
+                  <div class="row-title" style="margin-bottom:8px">تعديل اسم الشبكة وكلمة مرور الواي فاي (مشفّر RSA)</div>
+                  <div class="grid-2" style="margin-bottom:8px">
+                    <input type="text" id="w24-ssid-in" class="input" placeholder="اسم شبكة 2.4GHz الجديد..." />
+                    <input type="password" id="w24-pass-in" class="input mono" placeholder="كلمة مرور 2.4GHz الجديدة (8+ خانات)" />
+                  </div>
+                  <div class="grid-2" style="margin-bottom:8px">
+                    <input type="text" id="w5-ssid-in" class="input" placeholder="اسم شبكة 5GHz الجديد..." />
+                    <input type="password" id="w5-pass-in" class="input mono" placeholder="كلمة مرور 5GHz الجديدة (8+ خانات)" />
+                  </div>
+                  <button class="btn btn-sm" id="btn-save-wifi-creds" style="width:100%">تحديث اسم أو كلمة مرور الواي فاي في الراوتر</button>
+                </div>
+
+                <div style="margin-top:16px; padding-top:14px; border-top:1px solid var(--border-subtle)">
+                  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px">
+                    <div>
+                      <div class="row-title">شبكة الضيوف المعزولة (<span class="mono" id="guest-ssid-lbl">KSA_STC_Guest</span>)</div>
+                      <div class="row-sub">شبكة مستقلة للزوار بإغلاق زمني تلقائي</div>
+                    </div>
+                    <label class="switch"><input type="checkbox" id="guest-wifi-enable" /><span class="switch-track"></span></label>
+                  </div>
+                  <div style="display:flex; gap:8px; align-items:center">
+                    <select id="guest-wifi-hours" class="select" style="flex:1">
+                      <option value="4">إيقاف تلقائي بعد 4 ساعات</option>
+                      <option value="24">إيقاف تلقائي بعد 24 ساعة</option>
+                      <option value="0">مفتوحة بدون حد زمني</option>
+                    </select>
+                    <button class="btn btn-sm" id="btn-save-guest-wifi">تطبيق للضيوف</button>
+                    <button class="btn btn-sm" id="btn-show-guest-qr" title="عرض باركود اتصال الضيوف"><span data-icon="qr-code" data-size="14"></span><span>باركود الضيوف</span></button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="card-head">
+                  <div class="card-title"><span data-icon="lock" data-size="17"></span><span>إعدادات الشبكة والأمان المتقدمة</span></div>
+                </div>
+                <div class="row-list">
+                  <div class="row-item">
+                    <div>
+                      <div class="row-title">نمط NAT المخروطي (Cone NAT)</div>
+                      <div class="row-sub">يحسن توافق الألعاب والمكالمات الصوتية مقارنة بالنمط المتماثل</div>
+                    </div>
+                    <label class="switch"><input type="checkbox" id="sec-nat" checked /><span class="switch-track"></span></label>
+                  </div>
+                  <div class="row-item">
+                    <div>
+                      <div class="row-title">المنطقة المحايدة (DMZ)</div>
+                      <div class="row-sub">توجيه المنافذ للجهاز <span class="mono" id="sec-dmz-ip">192.168.8.3</span></div>
+                    </div>
+                    <label class="switch"><input type="checkbox" id="sec-dmz" /><span class="switch-track"></span></label>
+                  </div>
+                  <div class="row-item">
+                    <div>
+                      <div class="row-title">بروتوكول UPnP التلقائي</div>
+                      <div class="row-sub">فتح المنافذ المطلوبة للألعاب تلقائياً</div>
+                    </div>
+                    <label class="switch"><input type="checkbox" id="sec-upnp" checked /><span class="switch-track"></span></label>
+                  </div>
+                  <div class="row-item">
+                    <div>
+                      <div class="row-title">بوابة SIP ALG</div>
+                      <div class="row-sub">معالجة حزم المكالمات الصوتية عبر الإنترنت</div>
+                    </div>
+                    <label class="switch"><input type="checkbox" id="sec-sip" /><span class="switch-track"></span></label>
+                  </div>
+                  <div class="row-item">
+                    <div>
+                      <div class="row-title">جدار الحماية الرئيسي للراوتر</div>
+                      <div class="row-sub">تفعيل الحماية وفلاتر الحظر على مستوى الراوتر</div>
+                    </div>
+                    <label class="switch"><input type="checkbox" id="sec-fw" checked /><span class="switch-track"></span></label>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- System Sub 2: Speedtest & Ping -->
+            <div id="ssub-diag" class="grid-2" style="display:none">
+              <div class="card" style="grid-column: 1 / -1">
+                <div class="card-head">
+                  <div>
+                    <div class="card-title"><span data-icon="zap" data-size="17"></span><span>المُسرّع الذكي للألعاب وتقوية الـ 4G/5G وتثبيت الـ IP</span></div>
+                    <div class="card-sub">يثبّت IP البي سي (192.168.8.3) في ويندوز والراوتر، يصلح DNS البطيء، يوقف تأخير كرت الشبكة (Interrupt Moderation & Nagle)، يفتح NAT للألعاب، ويختبر أقوى دمج 4G+ و 5G دون إضعاف الجوالات</div>
+                  </div>
+                  <button class="btn btn-primary btn-sm" id="btn-diag-boost">
+                    <span data-icon="zap" data-size="14"></span>
+                    <span>تطبيق الضبط الكامل الآن</span>
+                  </button>
+                </div>
+                <div id="diag-boost-report" class="row-list" style="display:none; margin-top:8px"></div>
+              </div>
+              <div class="card">
+                <div class="card-head">
+                  <div>
+                    <div class="card-title"><span data-icon="gauge" data-size="17"></span><span>فحص السرعة وثبات البينق (Bufferbloat)</span></div>
+                    <div class="card-sub" id="st-phase-lbl">جاهز لبدء القياس</div>
+                  </div>
+                  <button class="btn btn-primary btn-sm" id="btn-start-speed">بدء القياس</button>
+                </div>
+                <div class="grid-2" style="margin-bottom:12px">
+                  <div class="row-item" style="flex-direction:column; align-items:flex-start">
+                    <span class="kpi-label">سرعة التنزيل</span>
+                    <div class="kpi-val mono" id="st-dl">-- <small style="font-size:12px">Mbps</small></div>
+                  </div>
+                  <div class="row-item" style="flex-direction:column; align-items:flex-start">
+                    <span class="kpi-label">سرعة الرفع</span>
+                    <div class="kpi-val mono" id="st-ul">-- <small style="font-size:12px">Mbps</small></div>
+                  </div>
+                </div>
+                <div style="height:6px; border-radius:99px; background:var(--bg-surface-2); overflow:hidden; margin-bottom:12px">
+                  <div id="st-prog" style="width:0%; height:100%; background:var(--accent); transition:width 0.3s ease"></div>
+                </div>
+                <div class="row-item">
+                  <span>البينق الأساسي: <strong class="mono" id="st-ping-base">-- ms</strong></span>
+                  <span>تحت الضغط: <strong class="mono" id="st-ping-load">-- ms</strong></span>
+                  <span>التأخير الإضافي: <strong class="mono" id="st-bloat">-- ms</strong></span>
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="card-head">
+                  <div class="card-title"><span data-icon="activity" data-size="17"></span><span>قياس زمن الاستجابة للخوادم (Ping)</span></div>
+                  <div style="display:flex; gap:6px">
+                    <button class="btn btn-sm" id="btn-flush-cache" title="تفريغ ذاكرة DNS المؤقتة وتجديد العناوين بدون قطع الاتصال">
+                      <span data-icon="refresh" data-size="13"></span>
+                      <span>تنظيف كاش الشبكة</span>
+                    </button>
+                    <button class="btn btn-sm" id="btn-run-ping">تحديث القياس</button>
+                  </div>
+                </div>
+                <div class="row-list" id="ping-list"></div>
+              </div>
+
+              <!-- Live DNS Resolver Speed Benchmark -->
+              <div class="card">
+                <div class="card-head">
+                  <div>
+                    <div class="card-title"><span data-icon="globe" data-size="17"></span><span>مقارن سرعة مقاسم الـ DNS المباشر</span></div>
+                    <div class="card-sub">يختبر 7 مقاسم عالمية ومحلية فعلياً ويرتّبها حسب أسرع استجابة لخطك</div>
+                  </div>
+                  <button class="btn btn-primary btn-sm" id="btn-dns-bench">بدء المقارنة</button>
+                </div>
+                <div class="row-list" id="dns-bench-list">
+                  <div class="empty-state">اضغط "بدء المقارنة" لاختبار أسرع مقسم DNS وتطبيقه بضغطة زر.</div>
+                </div>
+              </div>
+
+              <!-- Continuous Real-Time Gaming Ping Waveform -->
+              <div class="card">
+                <div class="card-head">
+                  <div>
+                    <div class="card-title"><span data-icon="gamepad" data-size="17"></span><span>راصد ثبات البينق اللحظي أثناء اللعب</span></div>
+                    <div class="card-sub">يرسم استقرار البينق والتذبذب كل ثانيتين لاكتشاف أي ارتفاع لحظي</div>
+                  </div>
+                  <div style="display:flex; gap:6px; align-items:center">
+                    <select id="live-ping-target" class="select" style="width:155px; height:30px; font-size:12px">
+                      <option value="stc">مقسم STC الرياض</option>
+                      <option value="steam_me">Steam الخليج (دبي)</option>
+                      <option value="eos_game">ROB RUN / Epic</option>
+                      <option value="discord">Discord الصوت</option>
+                      <option value="eu">أوروبا فرانكفورت</option>
+                    </select>
+                    <button class="btn btn-primary btn-sm" id="btn-toggle-live-ping">بدء الرصد</button>
+                  </div>
+                </div>
+                <canvas id="live-ping-canvas" height="125" style="width:100%; height:125px; display:block; margin-bottom:10px"></canvas>
+                <div class="row-item">
+                  <span>الأدنى: <strong class="mono" id="lp-min">-- ms</strong></span>
+                  <span>المتوسط: <strong class="mono" id="lp-avg">-- ms</strong></span>
+                  <span>الأعلى: <strong class="mono" id="lp-max">-- ms</strong></span>
+                  <span>التذبذب: <strong class="mono" id="lp-jitter">-- ms</strong></span>
+                </div>
+              </div>
+            </div>
+
+            <!-- System Sub 3: SMS & Mobile QR -->
+            <div id="ssub-sms" class="grid-asym" style="display:none">
+              <div class="card">
+                <div class="card-head">
+                  <div class="card-title"><span data-icon="mail" data-size="17"></span><span>رسائل شريحة الراوتر (SMS)</span></div>
+                  <button class="btn btn-sm" id="btn-refresh-sms">تحديث الرسائل</button>
+                </div>
+                <div style="display:flex; gap:8px; margin-bottom:12px">
+                  <input type="text" id="sms-to" class="input mono" placeholder="الرقم (مثال: 900)" style="width:150px" />
+                  <input type="text" id="sms-body" class="input" placeholder="اكتب نص الرسالة..." />
+                  <button class="btn btn-primary" id="btn-send-sms">
+                    <span data-icon="send" data-size="15"></span>
+                    <span>إرسال</span>
+                  </button>
+                </div>
+                <div class="row-list" id="sms-list" style="max-height:390px; overflow-y:auto"></div>
+              </div>
+
+              <div class="card" style="display:flex; flex-direction:column; gap:12px">
+                <div style="display:flex; justify-content:space-between; align-items:center">
+                  <span class="tag tag-success">تطبيق الأندرويد المستقل (.APK)</span>
+                  <span class="tag tag-accent">يعمل حتى والكمبيوتر مغلق</span>
+                </div>
+                <div style="font-size:15px; font-weight:700">تطبيق SHBAKH الأصلي لهواتف الأندرويد</div>
+                <p class="card-sub">يتصل مباشرة بالراوتر (192.168.8.1) عبر الواي فاي للتحكم بالترددات وحظر التطبيقات والأجهزة والجدولة دون الحاجة لتشغيل الكمبيوتر.</p>
+                <div id="apk-qr-box" style="display:flex; align-items:center; gap:14px; padding:12px; border-radius:11px; background:var(--bg-surface-2); border:1px solid var(--border-subtle)">
+                  <div style="padding:8px; border-radius:9px; background:#0f172a; border:1px solid var(--border-strong); flex-shrink:0">
+                    <img id="apk-qr-img" alt="APK QR" style="width:112px; height:112px; display:block" />
+                  </div>
+                  <div style="display:flex; flex-direction:column; gap:7px; flex:1; min-width:0">
+                    <div style="font-size:12.5px; font-weight:700" id="apk-status-lbl">امسح الباركود بكاميرا هاتفك الأندرويد لتحميل التطبيق وتثبيته مباشرة</div>
+                    <div class="mono card-sub" id="apk-url-lbl" style="word-break:break-all">http://192.168.8.3:3888/download/SHBAKH-Android.apk</div>
+                    <a class="btn btn-primary btn-sm" id="btn-download-apk" href="/download/SHBAKH-Android.apk" download style="text-decoration:none; width:fit-content">
+                      <span data-icon="download" data-size="14"></span>
+                      <span>تنزيل ملف APK مباشرة</span>
+                    </a>
+                  </div>
+                </div>
+
+                <div style="padding-top:10px; border-top:1px solid var(--border-subtle); display:flex; align-items:center; gap:14px">
+                  <div style="padding:8px; border-radius:9px; background:#0f172a; border:1px solid var(--border-strong); flex-shrink:0">
+                    <img id="qr-img" alt="Web QR" style="width:96px; height:96px; display:block" />
+                  </div>
+                  <div style="flex:1; min-width:0; display:flex; flex-direction:column; gap:5px">
+                    <div style="font-size:13px; font-weight:700">واجهة الجوال عبر المتصفح (للآيفون والآيباد)</div>
+                    <div class="card-sub">الرابط: <strong class="mono selectable" id="qr-url">http://192.168.8.3:3888/mobile</strong></div>
+                    <div class="card-sub">رمز الربط (PIN): <strong class="mono selectable" id="qr-pin" style="color:var(--accent-text)">------</strong></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- System Sub 4: System Settings, Credentials, Backup & Reboot -->
+            <div id="ssub-prefs" class="grid-2" style="display:none">
+              <div class="card">
+                <div class="card-head">
+                  <div class="card-title"><span data-icon="settings" data-size="17"></span><span>إعدادات التشغيل والنسخ الاحتياطي</span></div>
+                </div>
+                <div class="row-list">
+                  <div class="row-item">
+                    <div>
+                      <div class="row-title">التشغيل التلقائي مع بدء Windows</div>
+                      <div class="row-sub">تشغيل محرك الحماية وحارس التردد تلقائياً عند تسجيل الدخول</div>
+                    </div>
+                    <label class="switch"><input type="checkbox" id="pref-startup" /><span class="switch-track"></span></label>
+                  </div>
+                  <div class="row-item">
+                    <div>
+                      <div class="row-title">تصدير واستيراد الإعدادات</div>
+                      <div class="row-sub">حفظ نسخة احتياطية من قواعد الحظر وأسماء الأجهزة</div>
+                    </div>
+                    <div style="display:flex; gap:8px">
+                      <button class="btn btn-sm" id="btn-export-cfg"><span data-icon="download" data-size="14"></span><span>تصدير</span></button>
+                      <label class="btn btn-sm" style="cursor:pointer">
+                        <span data-icon="upload" data-size="14"></span><span>استيراد</span>
+                        <input type="file" id="inp-import-cfg" accept=".json" style="display:none" />
+                      </label>
+                    </div>
+                  </div>
+                  <div class="row-item">
+                    <div>
+                      <div class="row-title">زر الطوارئ — استعادة طبيعة الراوتر والنظام</div>
+                      <div class="row-sub">يلغي جميع الفلاتر والحظر والـ DNS المخصص بدون فورمات وبدون مسح الواي فاي</div>
+                    </div>
+                    <button class="btn btn-sm btn-danger" id="btn-sys-emergency">
+                      <span data-icon="life-buoy" data-size="14"></span>
+                      <span>استعادة الطوارئ</span>
+                    </button>
+                  </div>
+                  <div class="row-item">
+                    <div>
+                      <div class="row-title">إعادة تشغيل الراوتر</div>
+                      <div class="row-sub">سيتم فصل الاتصال مؤقتاً لمدة دقيقة واحدة</div>
+                    </div>
+                    <button class="btn btn-sm btn-danger" id="btn-reboot-router">
+                      <span data-icon="power" data-size="14"></span>
+                      <span>إعادة تشغيل</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="card-head">
+                  <div>
+                    <div class="card-title"><span data-icon="bookmark" data-size="17"></span><span>نقاط الاستعادة السريعة للراوتر (Snapshots)</span></div>
+                    <div class="card-sub">احفظ إعدادات الراوتر المثالية حالياً واستعدها بضغطة زر في أي وقت</div>
+                  </div>
+                </div>
+                <div style="display:flex; gap:8px; margin-bottom:10px">
+                  <input type="text" id="snap-name-in" class="input" placeholder="اسم النقطة (مثال: وضع سرعة 306 Mbps)..." style="flex:1" />
+                  <button class="btn btn-primary btn-sm" id="btn-create-snap">
+                    <span data-icon="plus" data-size="14"></span>
+                    <span>حفظ الحالية</span>
+                  </button>
+                </div>
+                <div class="row-list" id="snapshots-list"></div>
+              </div>
+
+              <div class="card">
+                <div class="card-head">
+                  <div class="card-title"><span data-icon="cpu" data-size="17"></span><span>الخيارات العتادية المخفية لراوتر H122-373</span></div>
+                </div>
+                <div class="row-list">
+                  <div class="row-item">
+                    <div>
+                      <div class="row-title">وضع هوائيات الجيل الخامس (Antenna)</div>
+                      <div class="row-sub">اختيار الهوائي الداخلي أو الخارجي المخفي في واجهة STC</div>
+                    </div>
+                    <select id="hw-antenna-sel" class="select" style="width:170px">
+                      <option value="0">تلقائي ذكي (0)</option>
+                      <option value="2">داخلي فقط (2)</option>
+                      <option value="1">خارجي فقط (1)</option>
+                      <option value="3">مختلط داخلي + خارجي (3)</option>
+                    </select>
+                  </div>
+                  <div class="row-item">
+                    <div>
+                      <div class="row-title">حجم حزمة البيانات للألعاب (WAN MTU)</div>
+                      <div class="row-sub">تقليل تقطيع الحزم في الألعاب التنافسية</div>
+                    </div>
+                    <div style="display:flex; gap:6px">
+                      <select id="hw-mtu-sel" class="select" style="width:140px">
+                        <option value="1500">1500 (القياسي)</option>
+                        <option value="1472">1472 (ألعاب مستقر)</option>
+                        <option value="1420">1420 (أقل تقطيع 5G)</option>
+                      </select>
+                    </div>
+                  </div>
+                  <div class="row-item">
+                    <div>
+                      <div class="row-title">الإطفاء الليلي لإضاءة الراوتر (LED)</div>
+                      <div class="row-sub">إطفاء مؤشرات الإضاءة ليلاً (00:00 إلى 06:00)</div>
+                    </div>
+                    <label class="switch"><input type="checkbox" id="hw-led-night" /><span class="switch-track"></span></label>
+                  </div>
+                  <div class="row-item">
+                    <div>
+                      <div class="row-title">الإنعاش الدوري التلقائي للراوتر</div>
+                      <div class="row-sub">إعادة تشغيل فجراً كل 7 أيام لمنع تباطؤ المودم</div>
+                    </div>
+                    <label class="switch"><input type="checkbox" id="hw-auto-reboot" /><span class="switch-track"></span></label>
+                  </div>
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="card-head">
+                  <div class="card-title"><span data-icon="router" data-size="17"></span><span>بيانات الراوتر الأساسي (H122-373)</span></div>
+                </div>
+                <div style="display:flex; flex-direction:column; gap:12px">
+                  <div>
+                    <label class="field-label" for="cfg-host">عنوان بوابة الراوتر الأساسي</label>
+                    <input type="text" id="cfg-host" class="input mono" value="http://192.168.8.1" />
+                  </div>
+                  <div>
+                    <label class="field-label" for="cfg-pass">كلمة مرور مدير الراوتر</label>
+                    <input type="password" id="cfg-pass" class="input mono" placeholder="أدخل كلمة المرور عند تغييرها..." />
+                  </div>
+                  <button class="btn btn-primary" id="btn-save-creds">حفظ وإعادة الاتصال</button>
+                </div>
+              </div>
+
+              <div class="card" style="grid-column:1 / -1">
+                <div class="card-head">
+                  <div>
+                    <div class="card-title"><span data-icon="wifi" data-size="17"></span><span>الراوتر الثاني (المقوي) وتكامل الشبكة المزدوجة</span></div>
+                    <div class="card-sub" id="sec-rtr-desc">جميع الأجهزة المتصلة بالراوتر المقوي تمر عبر منفذ الشبكة للراوتر الأساسي وتخضع تلقائياً لحظر الحزم والـ DNS وقطع الاتصال.</div>
+                  </div>
+                  <span class="tag tag-success" id="sec-rtr-badge">وضع الجسر — محكوم تلقائياً</span>
+                </div>
+                <div class="grid-3">
+                  <div>
+                    <label class="field-label" for="sec-rtr-host">عنوان إدارة المقوي (اختياري عند تخصيص IP مستقل)</label>
+                    <input type="text" id="sec-rtr-host" class="input mono" placeholder="http://192.168.8.2" value="http://192.168.8.2" />
+                  </div>
+                  <div>
+                    <label class="field-label" for="sec-rtr-pass">كلمة مرور المقوي (HiLink أو HarmonyOS)</label>
+                    <input type="password" id="sec-rtr-pass" class="input mono" placeholder="اتركه فارغاً إن كان يعمل كجسر شفاف..." />
+                  </div>
+                  <div style="display:flex; align-items:flex-end; gap:8px">
+                    <button class="btn btn-primary" id="btn-save-sec-router" style="flex:1">فحص ومزامنة المقوي مباشرة</button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- App & Web Password Protection Card -->
+              <div class="card">
+                <div class="card-head">
+                  <div>
+                    <div class="card-title"><span data-icon="lock" data-size="17"></span><span>حماية البرنامج والموقع بكلمة مرور (رمز سري)</span></div>
+                    <div class="card-sub">قفل واجهة الكمبيوتر (EXE) وواجهة المتصفح لمنع أي شخص من فك الحظر بدون كلمة المرور</div>
+                  </div>
+                  <span class="tag tag-neutral" id="sec-lock-status-tag">غير مفعل</span>
+                </div>
+                <div style="display:flex; flex-direction:column; gap:10px">
+                  <div class="row-item" style="padding:9px 12px">
+                    <span style="font-weight:600; font-size:13px">تفعيل قفل كلمة المرور للتطبيق والويب</span>
+                    <label class="switch"><input type="checkbox" id="auth-lock-enable" /><span class="switch-track"></span></label>
+                  </div>
+                  <div class="grid-2">
+                    <div>
+                      <label class="field-label" for="auth-cur-pass">كلمة المرور الحالية (عند التغيير)</label>
+                      <input type="password" id="auth-cur-pass" class="input mono" placeholder="اتركه فارغاً إن لم تكن مفعلة..." />
+                    </div>
+                    <div>
+                      <label class="field-label" for="auth-new-pass">كلمة المرور أو الرمز الجديد (4+ خانات)</label>
+                      <input type="password" id="auth-new-pass" class="input mono" placeholder="أدخل الرمز السري الجديد..." />
+                    </div>
+                  </div>
+                  <div style="display:flex; gap:8px">
+                    <button class="btn btn-primary" id="btn-save-app-auth" style="flex:1">حفظ إعدادات كلمة المرور</button>
+                    <button class="btn" id="btn-regen-pin" title="توليد رمز ربط سداسي جديد">تغيير رمز PIN</button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Monthly Data Plan & Quota Tracker Card -->
+              <div class="card">
+                <div class="card-head">
+                  <div>
+                    <div class="card-title"><span data-icon="gauge" data-size="17"></span><span>مراقب الباقة وحد البيانات الشهري بالراوتر</span></div>
+                    <div class="card-sub">حساب الاستهلاك الشهري وتنبيه نسبة الاستهلاك محفوظ مباشرة داخل الراوتر</div>
+                  </div>
+                </div>
+                <div style="display:flex; flex-direction:column; gap:10px">
+                  <div class="row-item" style="padding:9px 12px">
+                    <span style="font-weight:600; font-size:13px">تفعيل مراقبة سقف الباقة الشهرية</span>
+                    <label class="switch"><input type="checkbox" id="dp-enable" /><span class="switch-track"></span></label>
+                  </div>
+                  <div class="grid-3">
+                    <div>
+                      <label class="field-label" for="dp-val">حجم الباقة</label>
+                      <input type="number" id="dp-val" class="input mono" value="500" min="1" />
+                    </div>
+                    <div>
+                      <label class="field-label" for="dp-unit">الوحدة</label>
+                      <select id="dp-unit" class="select">
+                        <option value="GB">GB جيجابايت</option>
+                        <option value="TB">TB تيرابايت</option>
+                        <option value="MB">MB ميجابايت</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label class="field-label" for="dp-day">يوم بداية الفاتورة</label>
+                      <input type="number" id="dp-day" class="input mono" value="1" min="1" max="31" />
+                    </div>
+                  </div>
+                  <div style="display:flex; gap:8px">
+                    <button class="btn btn-primary" id="btn-save-dataplan" style="flex:1">حفظ الباقة في الراوتر</button>
+                    <button class="btn btn-danger" id="btn-clear-traffic">تصفير عداد الاستهلاك</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+        </main>
+      </div>
+    </div>
+  </div>
+
+  <!-- Clean Modal Dialog -->
+  <div class="modal-overlay" id="app-modal" role="dialog" aria-modal="true">
+    <div class="modal-dialog">
+      <div class="card-head">
+        <div class="card-title" id="modal-heading">تخصيص</div>
+        <button class="btn btn-sm" id="modal-close"><span data-icon="x" data-size="15"></span></button>
+      </div>
+      <div id="modal-content"></div>
+    </div>
+  </div>
+
+  <script src="/js/icons.js"></script>
+  <script src="/js/api.js"></script>
+  <script src="/js/pc-app.js"></script>
+</body>
+</html>

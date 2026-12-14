@@ -1,0 +1,35 @@
+{
+  "router": {
+    "driver": "auto",
+    "host": "http://192.168.8.1",
+    "username": "admin",
+    "password": "YOUR_ROUTER_PASSWORD"
+  },
+  "secondaryRouter": {
+    "enabled": false,
+    "mode": "bridge",
+    "host": "http://192.168.8.2",
+    "username": "admin",
+    "password": ""
+  },
+  "watchdog": {
+    "enabled": true,
+    "preferredNetworkMode": "00",
+    "preferredLteBand": "1",
+    "checkIntervalSec": 30
+  },
+  "dnsGuard": {
+    "enabled": true,
+    "port": 53,
+    "upstreamPrimary": "84.235.6.55",
+    "upstreamSecondary": "9.9.9.9",
+    "autoRouterDhcp": true,
+    "restoreDnsOnExit": true
+  },
+  "memberPortal": {
+    "enabled": true,
+    "allowSelfAdBlock": true,
+    "allowSelfAppBlock": true,
+    "allowCustomName": true
+  }
+}

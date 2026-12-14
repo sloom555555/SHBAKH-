@@ -1,0 +1,20 @@
+{
+  "name": "shbakh-control-center",
+  "version": "3.0.0",
+  "description": "SHBAKH — Huawei 5G Router & Network Management Desktop Suite",
+  "main": "desktop/electron-main.js",
+  "scripts": {
+    "start": "node server/index.js",
+    "app": "electron .",
+    "build:exe": "node desktop/build-exe.js",
+    "desktop": "powershell -ExecutionPolicy Bypass -File desktop/launch-pc.ps1"
+  },
+  "dependencies": {
+    "qrcode": "^1.5.4",
+    "ws": "^8.18.0"
+  },
+  "devDependencies": {
+    "@electron/packager": "^18.3.6",
+    "electron": "^35.0.0"
+  }
+}

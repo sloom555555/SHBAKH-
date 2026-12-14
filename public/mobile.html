@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="SHBAKH" />
+  <meta name="theme-color" content="#0b0f17" />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="/icon.svg" />
+  <title>SHBAKH — تطبيق الجوال</title>
+  <link rel="stylesheet" href="/css/app.css" />
+  <style>
+    html, body { overflow-y: auto; height: auto; min-height: 100%; }
+    body {
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-bottom: calc(74px + env(safe-area-inset-bottom, 8px));
+    }
+    .m-shell {
+      max-width: 540px;
+      margin: 0 auto;
+      padding: 12px 14px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .m-header {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .m-header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .m-header-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11.5px;
+      color: var(--text-2);
+      padding-top: 8px;
+      border-top: 1px solid var(--border-subtle);
+    }
+    .m-page { display: none; flex-direction: column; gap: 12px; }
+    .m-page.active { display: flex; }
+    .m-2col { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .m-tabbar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 100;
+      padding: 6px 10px calc(6px + env(safe-area-inset-bottom, 0px));
+      background: var(--bg-sidebar);
+      border-top: 1px solid var(--border-subtle);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      max-width: 560px;
+      margin: 0 auto;
+    }
+    .m-tab {
+      border: none;
+      background: transparent;
+      color: var(--text-3);
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 6px 2px;
+      border-radius: 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      cursor: pointer;
+    }
+    .m-tab.active {
+      color: var(--accent-text);
+      background: var(--accent-soft);
+    }
+  </style>
+</head>
+<body>
+  <div class="m-shell">
+    <!-- Clean Mobile Header -->
+    <header class="m-header">
+      <div class="m-header-top">
+        <div style="display:flex; align-items:center; gap:9px">
+          <img src="/icon.svg" alt="SHBAKH" style="width:32px; height:32px; border-radius:8px" />
+          <div>
+            <div style="font-size:14.5px; font-weight:700">شَبَكَة SHBAKH</div>
+            <div class="mono" style="font-size:11px; color:var(--text-2)" id="m-clock">--:--:--</div>
+          </div>
+        </div>
+        <div style="display:flex; align-items:center; gap:6px">
+          <span class="tag tag-success mono" id="m-net-tag">5G</span>
+          <button class="btn btn-sm" id="m-lock-btn" aria-label="قفل الواجهة">
+            <span data-icon="lock" data-size="14"></span>
+          </button>
+          <button class="btn btn-sm" id="m-theme-btn" aria-label="تبديل المظهر">
+            <span id="m-theme-ico" data-icon="sun" data-size="15"></span>
+          </button>
+        </div>
+      </div>
+      <div class="m-header-meta">
+        <span id="m-date">--</span>
+        <span style="display:inline-flex; align-items:center; gap:5px">
+          <span id="m-wico" data-icon="sun" data-size="13"></span>
+          <span id="m-city">--</span>
+          <strong class="mono" id="m-temp">--°C</strong>
+        </span>
+      </div>
+    </header>
+
+    <!-- M-PAGE 1: OVERVIEW -->
+    <section class="m-page active" id="mp-home">
+      <div class="banner" id="m-filter-banner" style="font-size:12px; padding:10px 12px">
+        <span id="m-banner-txt">فحص حالة الفلترة...</span>
+        <button class="btn btn-primary btn-sm" id="m-banner-btn" style="display:none">تفعيل</button>
+      </div>
+
+      <div class="card" style="padding:14px">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px">
+          <div>
+            <div style="font-size:13px; font-weight:700">التحكم السريع والطوارئ الآمنة</div>
+            <div class="card-sub">تسريع الألعاب والـ 5G أو إرجاع الراوتر لطبيعته بدون فورمات</div>
+          </div>
+        </div>
+        <div style="display:flex; gap:8px">
+          <button class="btn btn-primary btn-sm" id="m-boost-btn" style="flex:1"><span data-icon="gamepad" data-size="14"></span><span>تسريع النت والألعاب</span></button>
+          <button class="btn btn-danger btn-sm" id="m-emg-btn" style="flex:1"><span data-icon="life-buoy" data-size="14"></span><span>زر الطوارئ</span></button>
+        </div>
+        <div class="m-2col" style="margin-top:8px">
+          <button class="btn btn-sm" id="m-apex-dualmesh">تقوية الراوترين DualMesh™</button>
+          <button class="btn btn-sm" id="m-apex-pulse">فحص ضغط البنق Pulse™</button>
+          <button class="btn btn-sm" id="m-apex-tower">موجّه الراوتر TowerLock™</button>
+          <button class="btn btn-sm" id="m-apex-guard">كاشف اللاق PingGuard™</button>
+          <button class="btn btn-sm" id="m-apex-routers">الراوترات المدعومة Core™</button>
+          <button class="btn btn-sm" id="m-apex-report">تقرير الشبكة ReportCard™</button>
+        </div>
+      </div>
+
+      <div class="card" style="padding:15px">
+        <div style="display:flex; justify-content:space-between; align-items:center">
+          <div>
+            <div class="kpi-label">جودة إشارة الجيل الخامس</div>
+            <div class="kpi-val mono" id="m-quality">--%</div>
+            <div class="kpi-foot">SINR: <strong class="mono" id="m-sinr">-- dB</strong> • RSRP: <strong class="mono" id="m-rsrp">-- dBm</strong></div>
+          </div>
+          <div style="text-align:left">
+            <div class="sig-bars" id="m-bars" style="height:22px"><span></span><span></span><span></span><span></span><span></span></div>
+            <div class="mono card-sub" style="margin-top:6px" id="m-band-lbl">Band 1</div>
+          </div>
+        </div>
+        <div style="display:flex; gap:8px; margin-top:12px">
+          <button class="btn btn-sm" style="flex:1" id="m-renew-ip"><span data-icon="refresh" data-size="14"></span><span>تجديد IP</span></button>
+          <button class="btn btn-sm" style="flex:1" id="m-freeze-btn"><span data-icon="zap" data-size="14"></span><span id="m-freeze-lbl">تجميد الشبكة</span></button>
+          <button class="btn btn-sm" style="flex:1" id="m-audio-btn"><span data-icon="volume" data-size="14"></span><span id="m-audio-lbl">موجّه الصوت</span></button>
+        </div>
+      </div>
+
+      <div class="m-2col">
+        <div class="card" style="padding:14px">
+          <div class="kpi-label">التنزيل اللحظي</div>
+          <div class="kpi-val mono" style="font-size:20px" id="m-dl">0.00 Mbps</div>
+          <div class="card-sub mono">الذروة: <span id="m-peak-dl">--</span> Mbps</div>
+        </div>
+        <div class="card" style="padding:14px">
+          <div class="kpi-label">الرفع اللحظي</div>
+          <div class="kpi-val mono" style="font-size:20px" id="m-ul">0.00 Mbps</div>
+          <div class="card-sub mono">اليوم: <span id="m-today">--</span> GB</div>
+        </div>
+      </div>
+
+      <div class="card" style="padding:15px">
+        <div class="card-title" style="margin-bottom:10px">أنماط التشغيل السريعة</div>
+        <div class="m-2col" style="margin-bottom:10px">
+          <button class="mode-btn active" data-mscene="normal"><div style="font-weight:700">الوضع القياسي</div><div class="card-sub">بدون قيود مؤقتة</div></button>
+          <button class="mode-btn" data-mscene="gaming"><div style="font-weight:700">وضع الألعاب</div><div class="card-sub">منع تحديثات المتاجر</div></button>
+          <button class="mode-btn" data-mscene="focus"><div style="font-weight:700">وضع التركيز</div><div class="card-sub">حجب الترفيه</div></button>
+          <button class="mode-btn" data-mscene="family"><div style="font-weight:700">الدرع العائلي</div><div class="card-sub">تصفح آمن</div></button>
+        </div>
+        <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap">
+          <span class="card-sub">مؤقت التركيز:</span>
+          <button class="btn btn-sm" data-mtimer="30">30 د</button>
+          <button class="btn btn-sm" data-mtimer="60">60 د</button>
+          <span id="m-timer-tag" class="tag tag-accent mono" style="display:none"></span>
+          <button class="btn btn-sm btn-danger" id="m-timer-stop" style="display:none">إيقاف</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- M-PAGE 2: BANDS & RF -->
+    <section class="m-page" id="mp-bands">
+      <div class="card" style="padding:15px">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px">
+          <div class="card-title">قفل الترددات المخفي</div>
+          <div style="display:flex; align-items:center; gap:6px">
+            <span class="card-sub">حارس 5G</span>
+            <label class="switch"><input type="checkbox" id="m-watchdog" checked /><span class="switch-track"></span></label>
+          </div>
+        </div>
+        <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:10px">
+          <button class="btn btn-primary btn-sm" data-mpreset="1">تثبيت Band 1</button>
+          <button class="btn btn-sm" data-mpreset="5">دمج B1+B3</button>
+          <button class="btn btn-sm" data-mpreset="7E2880800D5">تلقائي</button>
+        </div>
+        <select id="m-netmode" class="select" style="margin-bottom:10px">
+          <option value="00">تلقائي مزدوج — 5G NSA + 4G+ (موصى به)</option>
+          <option value="03">4G LTE فقط (03)</option>
+        </select>
+        <div class="row-list" id="m-bands-list" style="margin-bottom:12px"></div>
+        <button class="btn btn-primary" id="m-save-bands" style="width:100%">حفظ وتطبيق الترددات</button>
+      </div>
+
+      <div class="card" style="padding:15px">
+        <div class="card-title" style="margin-bottom:10px">قراءات البرج والإشارة</div>
+        <div class="row-list" id="m-rf-list"></div>
+      </div>
+    </section>
+
+    <!-- M-PAGE 3: FILTERING (DOMAINS, APPS, PC APPS) -->
+    <section class="m-page" id="mp-filter">
+      <div class="card" style="padding:12px">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px">
+          <strong style="font-size:12.5px">دروع منع التحايل والتصفية</strong>
+          <button class="btn btn-sm" id="m-force-sync">تحديث الهواتف فوراً</button>
+        </div>
+        <div class="m-2col">
+          <div class="row-item" style="padding:7px 9px"><span style="font-size:11.5px">درع IPv6</span><label class="switch"><input type="checkbox" id="m-ipv6-sh" checked /><span class="switch-track"></span></label></div>
+          <div class="row-item" style="padding:7px 9px"><span style="font-size:11.5px">قفل QUIC</span><label class="switch"><input type="checkbox" id="m-quic-sh" checked /><span class="switch-track"></span></label></div>
+          <div class="row-item" style="padding:7px 9px"><span style="font-size:11.5px">بحث آمن</span><label class="switch"><input type="checkbox" id="m-safe-sh" /><span class="switch-track"></span></label></div>
+          <div class="row-item" style="padding:7px 9px"><span style="font-size:11.5px">تقييد يوتيوب</span><label class="switch"><input type="checkbox" id="m-yt-sh" /><span class="switch-track"></span></label></div>
+        </div>
+      </div>
+
+      <div class="seg-tabs" style="display:grid; grid-template-columns:repeat(4,1fr)">
+        <button class="seg-btn active" data-mbsub="dom">النطاقات</button>
+        <button class="seg-btn" data-mbsub="app">التطبيقات</button>
+        <button class="seg-btn" data-mbsub="adblock">الإعلانات</button>
+        <button class="seg-btn" data-mbsub="pc">الكمبيوتر</button>
+      </div>
+
+      <div id="mb-dom" class="card" style="padding:15px">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap; margin-bottom:10px">
+          <div class="card-title">حظر موقع عبر النطاق</div>
+          <div style="display:flex; gap:6px; align-items:center">
+            <span class="tag tag-accent mono" id="m-hw-tag">نواة: 0/32</span>
+            <button class="btn btn-sm btn-primary" id="m-push-dns">تعميم على الراوتر</button>
+          </div>
+        </div>
+        <input type="text" id="m-dom-in" class="input mono" placeholder="tiktok.com أو رابط الموقع" style="margin-bottom:8px" />
+        <select id="m-dom-mode" class="select" style="margin-bottom:8px">
+          <option value="all">حظر في الشبكة كاملة</option>
+          <option value="except">حظر الجميع باستثناء أجهزة محددة</option>
+          <option value="only">حظر على أجهزة محددة فقط</option>
+        </select>
+        <div class="row-item" style="padding:7px 10px; margin-bottom:8px">
+          <span style="font-size:12px">اكتشاف وحظر جميع النطاقات المرتبطة تلقائياً</span>
+          <label class="switch"><input type="checkbox" id="m-dom-rel" /><span class="switch-track"></span></label>
+        </div>
+        <div id="m-dom-chips-box" style="display:none; margin-bottom:10px">
+          <div class="chip-group" id="m-dom-chips"></div>
+        </div>
+        <button class="btn btn-primary" id="m-add-dom" style="width:100%; margin-bottom:12px">إضافة النطاق للحظر</button>
+        <div class="row-list" id="m-dom-list"></div>
+      </div>
+
+      <div id="mb-app" style="display:none; flex-direction:column; gap:10px"></div>
+
+      <div id="mb-adblock" class="card" style="display:none; padding:15px">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px">
+          <div>
+            <div class="card-title">مانع الإعلانات الشبكي المتعدد</div>
+            <div class="card-sub mono" id="m-ab-stats">0 نطاق • 0 إعلان مصدود</div>
+          </div>
+          <label class="switch"><input type="checkbox" id="m-ab-enable" /><span class="switch-track"></span></label>
+        </div>
+        <select id="m-ab-aggr" class="select" style="margin-bottom:8px">
+          <option value="light">خفيف — نوافذ منبثقة ومواقع ضارة</option>
+          <option value="balanced" selected>متوازن — شامل بدون كسر المواقع</option>
+          <option value="strict">صارم — أقصى حجب للإعلانات والمتتبعات</option>
+        </select>
+        <select id="m-ab-upstream" class="select" style="margin-bottom:10px">
+          <option value="isp_fast">محرك SHBAKH + سرعة STC القصوى</option>
+          <option value="adguard_ads">مضاعف الإعلانات (AdGuard DNS + SHBAKH)</option>
+          <option value="adguard_family">إعلانات + درع عائلي (AdGuard Family)</option>
+          <option value="cloudflare_malware">Cloudflare 1.1.1.2 ضد المواقع الخبيثة</option>
+        </select>
+        <div class="m-2col" style="margin-bottom:10px">
+          <div class="row-item" style="padding:7px 9px"><span style="font-size:11.5px">إعلانات الويب</span><label class="switch"><input type="checkbox" data-mab-cat="ads_core" checked /><span class="switch-track"></span></label></div>
+          <div class="row-item" style="padding:7px 9px"><span style="font-size:11.5px">إعلانات الألعاب</span><label class="switch"><input type="checkbox" data-mab-cat="mobile_game_ads" checked /><span class="switch-track"></span></label></div>
+          <div class="row-item" style="padding:7px 9px"><span style="font-size:11.5px">منع المتتبعات</span><label class="switch"><input type="checkbox" data-mab-cat="trackers_telemetry" checked /><span class="switch-track"></span></label></div>
+          <div class="row-item" style="padding:7px 9px"><span style="font-size:11.5px">إعلانات التلفاز</span><label class="switch"><input type="checkbox" data-mab-cat="smart_tv_ads" checked /><span class="switch-track"></span></label></div>
+        </div>
+        <button class="btn btn-primary btn-sm" id="m-ab-refresh" style="width:100%">تحديث قوائم الإعلانات العالمية الآن</button>
+      </div>
+
+      <div id="mb-pc" class="card" style="display:none; padding:15px">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px">
+          <div class="card-title">جدار وحارس برامج الكمبيوتر</div>
+          <button class="btn btn-sm" id="m-refresh-pc">تحديث</button>
+        </div>
+        <div class="row-list" id="m-pc-rules" style="margin-bottom:12px"></div>
+        <div class="card-sub" style="margin-bottom:6px">البرامج الشغالة حالياً على الكمبيوتر:</div>
+        <div class="row-list" id="m-pc-running"></div>
+      </div>
+    </section>
+
+    <!-- M-PAGE 4: CONNECTED DEVICES -->
+    <section class="m-page" id="mp-devs">
+      <div class="card" style="padding:15px">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px">
+          <div class="card-title">بوابة الصفحات الشخصية للأعضاء (/me)</div>
+          <a href="/me" class="btn btn-sm btn-primary" style="text-decoration:none">فتح صفحتي</a>
+        </div>
+        <div class="card-sub">أي شخص متصل بالشبكة يدخل الرابط <strong class="mono selectable" id="m-portal-url">http://my.shbakh</strong> تفتح له صفحته الخاصة حسب الـ IP واسم هاتفه.</div>
+      </div>
+
+      <div class="card" style="padding:15px">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px">
+          <div class="card-title">الأجهزة على الراوترين</div>
+          <button class="btn btn-sm" id="m-refresh-devs">تحديث</button>
+        </div>
+        <div style="display:flex; gap:6px; margin-bottom:10px">
+          <span class="tag tag-neutral" id="m-pri-count">الأساسي: --</span>
+          <span class="tag tag-warning" id="m-ext-count">المقوي: --</span>
+        </div>
+        <div class="row-list" id="m-devs-list"></div>
+      </div>
+    </section>
+
+    <!-- M-PAGE 5: SYSTEM, WIFI, SPEEDTEST & SMS -->
+    <section class="m-page" id="mp-sys">
+      <div class="card" style="padding:15px">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px">
+          <div class="card-title">اختبار السرعة والبينق</div>
+          <button class="btn btn-primary btn-sm" id="m-run-speed">بدء الفحص</button>
+        </div>
+        <div class="m-2col" style="margin-bottom:8px">
+          <div class="row-item"><span>تنزيل</span><strong class="mono" id="m-st-dl">--</strong></div>
+          <div class="row-item"><span>رفع</span><strong class="mono" id="m-st-ul">--</strong></div>
+        </div>
+        <div class="row-list" id="m-ping-list"></div>
+      </div>
+
+      <div class="card" style="padding:15px">
+        <div class="card-title" style="margin-bottom:10px">الواي فاي 6 والأمان</div>
+        <div class="row-list">
+          <div class="row-item"><span>شبكة 2.4 GHz</span><label class="switch"><input type="checkbox" id="m-w24" checked /><span class="switch-track"></span></label></div>
+          <div class="row-item"><span>شبكة 5 GHz (80 MHz)</span><label class="switch"><input type="checkbox" id="m-w5" checked /><span class="switch-track"></span></label></div>
+          <div class="row-item"><span>Cone NAT للألعاب</span><label class="switch"><input type="checkbox" id="m-nat" checked /><span class="switch-track"></span></label></div>
+          <div class="row-item"><span>المنطقة المحايدة DMZ</span><label class="switch"><input type="checkbox" id="m-dmz" /><span class="switch-track"></span></label></div>
+          <div class="row-item"><span>شبكة الضيوف المعزولة</span><label class="switch"><input type="checkbox" id="m-guest-wifi" /><span class="switch-track"></span></label></div>
+          <div class="row-item"><span>إطفاء إضاءة الراوتر ليلاً</span><label class="switch"><input type="checkbox" id="m-led-night" /><span class="switch-track"></span></label></div>
+          <div class="row-item">
+            <span>هوائي 5G المخفي</span>
+            <select id="m-antenna" class="select" style="width:130px; height:30px; font-size:12px">
+              <option value="0">تلقائي</option>
+              <option value="2">داخلي</option>
+              <option value="1">خارجي</option>
+              <option value="3">مختلط</option>
+            </select>
+          </div>
+          <div class="row-item">
+            <span>حجم حزمة الألعاب MTU</span>
+            <select id="m-mtu" class="select" style="width:130px; height:30px; font-size:12px">
+              <option value="1500">1500</option>
+              <option value="1472">1472</option>
+              <option value="1420">1420</option>
+            </select>
+          </div>
+        </div>
+        <div style="display:flex; gap:8px; margin-top:10px">
+          <button class="btn btn-primary btn-sm" id="m-save-wifi" style="flex:1">حفظ الواي فاي</button>
+          <button class="btn btn-danger btn-sm" id="m-reboot" style="flex:1">إعادة تشغيل الراوتر</button>
+        </div>
+      </div>
+
+      <div class="card" style="padding:15px">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px">
+          <div class="card-title">مقارن سرعة الـ DNS وتنظيف الكاش</div>
+          <div style="display:flex; gap:5px">
+            <button class="btn btn-sm" id="m-flush-btn">تنظيف الكاش</button>
+            <button class="btn btn-primary btn-sm" id="m-dns-bench-btn">اختبار DNS</button>
+          </div>
+        </div>
+        <div id="m-dns-bench-list" class="row-list"></div>
+      </div>
+
+      <div class="card" style="padding:15px">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px">
+          <div class="card-title">فاحص الأعطال ونقاط الاستعادة</div>
+          <button class="btn btn-primary btn-sm" id="m-doc-btn">فحص شامل</button>
+        </div>
+        <div id="m-doc-list" class="row-list" style="margin-bottom:10px"></div>
+        <div style="display:flex; gap:6px; margin-bottom:8px">
+          <input type="text" id="m-snap-in" class="input" placeholder="اسم نقطة الاستعادة..." />
+          <button class="btn btn-sm" id="m-snap-save">حفظ</button>
+        </div>
+        <div id="m-snap-list" class="row-list"></div>
+      </div>
+
+      <div class="card" style="padding:15px">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px">
+          <div class="card-title">تطبيق الأندرويد المستقل (.APK)</div>
+          <span class="tag tag-success">يعمل بدون الكمبيوتر</span>
+        </div>
+        <p class="card-sub" style="margin-bottom:10px">ثبّت تطبيق SHBAKH الأصلي على هاتفك الأندرويد للتحكم المباشر بالراوتر وحظر التطبيقات حتى والكمبيوتر مطفأ.</p>
+        <a href="/download/SHBAKH-Android.apk" download class="btn btn-primary" style="width:100%; text-decoration:none">
+          <span data-icon="download" data-size="15"></span>
+          <span>تحميل تطبيق الأندرويد (SHBAKH-Android.apk)</span>
+        </a>
+      </div>
+
+      <div class="card" style="padding:15px">
+        <div class="card-title" style="margin-bottom:10px">حماية الواجهة بكلمة مرور</div>
+        <div class="row-item" style="margin-bottom:8px">
+          <span>تفعيل قفل كلمة المرور</span>
+          <label class="switch"><input type="checkbox" id="m-auth-enable" /><span class="switch-track"></span></label>
+        </div>
+        <input type="password" id="m-auth-cur" class="input mono" placeholder="كلمة المرور الحالية (إن وجدت)" style="margin-bottom:8px" />
+        <input type="password" id="m-auth-new" class="input mono" placeholder="كلمة المرور الجديدة (4+ خانات)" style="margin-bottom:8px" />
+        <button class="btn btn-primary btn-sm" id="m-auth-save" style="width:100%">حفظ كلمة المرور</button>
+      </div>
+
+      <div class="card" style="padding:15px">
+        <div class="card-title" style="margin-bottom:10px">رسائل الشريحة (SMS)</div>
+        <div style="display:flex; gap:6px; margin-bottom:10px">
+          <input type="text" id="m-sms-to" class="input mono" placeholder="900" style="width:82px" />
+          <input type="text" id="m-sms-body" class="input" placeholder="نص الرسالة..." />
+          <button class="btn btn-primary btn-sm" id="m-sms-send">إرسال</button>
+        </div>
+        <div class="row-list" id="m-sms-list"></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Mobile Modal -->
+  <div class="modal-overlay" id="m-modal">
+    <div class="modal-dialog">
+      <div class="card-head">
+        <div class="card-title" id="m-modal-title">تخصيص</div>
+        <button class="btn btn-sm" id="m-modal-close"><span data-icon="x" data-size="15"></span></button>
+      </div>
+      <div id="m-modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Bottom Tab Bar -->
+  <nav class="m-tabbar">
+    <button class="m-tab active" data-mp="home"><span data-icon="layout-dashboard" data-size="19"></span><span>الرئيسية</span></button>
+    <button class="m-tab" data-mp="bands"><span data-icon="radio-tower" data-size="19"></span><span>الترددات</span></button>
+    <button class="m-tab" data-mp="filter"><span data-icon="shield" data-size="19"></span><span>الحظر</span></button>
+    <button class="m-tab" data-mp="devs"><span data-icon="users" data-size="19"></span><span>الأجهزة</span></button>
+    <button class="m-tab" data-mp="sys"><span data-icon="settings" data-size="19"></span><span>النظام</span></button>
+  </nav>
+
+  <script src="/js/icons.js"></script>
+  <script src="/js/api.js"></script>
+  <script src="/js/mobile-app.js"></script>
+</body>
+</html>
