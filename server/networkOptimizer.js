@@ -7,20 +7,21 @@ const path = require('path');
 const { exec } = require('child_process');
 
 const PORTAL_DOMAINS = [
+  'shbakh', 'www.shbakh', 'admin.shbakh',
   'my.shbakh', 'www.my.shbakh', 'me.shbakh', 'shbakh.lan', 'portal.shbakh', 'shbakh.local', 'my.shbakh.local'
 ];
 
-function runCmd(cmd) {
+function runCmd(cmd, timeout = 25000) {
   return new Promise((resolve) => {
-    exec(cmd, { windowsHide: true }, (err, stdout, stderr) => {
+    exec(cmd, { windowsHide: true, timeout }, (err, stdout, stderr) => {
       resolve({ ok: !err, stdout: stdout || '', stderr: stderr || '' });
     });
   });
 }
 
-function runPs(script) {
+function runPs(script, timeout = 25000) {
   const encoded = Buffer.from(script, 'utf16le').toString('base64');
-  return runCmd(`powershell.exe -NoProfile -ExecutionPolicy Bypass -EncodedCommand ${encoded}`);
+  return runCmd(`powershell.exe -NoProfile -ExecutionPolicy Bypass -EncodedCommand ${encoded}`, timeout);
 }
 
 async function isProcessAdmin() {
@@ -31,15 +32,14 @@ async function isProcessAdmin() {
 async function runElevatedPs(psScript, tmpName = 'shbakh_elevated.ps1') {
   const adminNow = await isProcessAdmin();
   if (adminNow) {
-    return runPs(psScript);
+    return runPs(psScript, 25000);
   }
   const tmpScript = path.join(os.tmpdir(), tmpName);
-  const outFile = path.join(os.tmpdir(), tmpName + '.out');
-  try { fs.unlinkSync(outFile); } catch {}
-  const wrapped = `${psScript}\n`;
-  fs.writeFileSync(tmpScript, '\uFEFF' + wrapped, 'utf8');
+  fs.writeFileSync(tmpScript, '\uFEFF' + psScript + '\n', 'utf8');
+  // Strict 25s timeout so a missed/hidden UAC dialog NEVER hangs the app!
   const r = await runPs(
-    `$p = Start-Process powershell.exe -Verb RunAs -WindowStyle Hidden -PassThru -Wait -ArgumentList '-NoProfile -ExecutionPolicy Bypass -File "${tmpScript.replace(/"/g, '`"')}"'; exit $p.ExitCode`
+    `try { $p = Start-Process powershell.exe -Verb RunAs -WindowStyle Hidden -PassThru -Wait -ArgumentList '-NoProfile -ExecutionPolicy Bypass -File "${tmpScript.replace(/"/g, '`"')}"'; if ($p) { exit $p.ExitCode } else { exit 1 } } catch { exit 1 }`,
+    25000
   );
   return r;
 }
@@ -63,7 +63,7 @@ async function checkPcNetworkHealth() {
     $fwPortal = (netsh advfirewall firewall show rule name="SHBAKH_PORTAL_IN" 2>$null) -match 'SHBAKH_PORTAL_IN'
     $fwDns = (netsh advfirewall firewall show rule name="SHBAKH_DNS_IN_UDP" 2>$null) -match 'SHBAKH_DNS_IN_UDP'
     $hostsRaw = Get-Content 'C:\\Windows\\System32\\drivers\\etc\\hosts' -Raw -ErrorAction SilentlyContinue
-    $hostsOk = $hostsRaw -match '(?im)^\\s*(127\\.0\\.0\\.1|192\\.168\\.\\d+\\.\\d+)\\s+my\\.shbakh\\b'
+    $hostsOk = ($hostsRaw -match '(?im)^\\s*(127\\.0\\.0\\.1|192\\.168\\.\\d+\\.\\d+)\\s+my\\.shbakh\\b') -and ($hostsRaw -match '(?im)^\\s*(127\\.0\\.0\\.1|192\\.168\\.\\d+\\.\\d+)\\s+shbakh\\b')
     [PSCustomObject]@{
       adapterName = $adapter.Name
       adapterDesc = $adapter.InterfaceDescription

@@ -3,12 +3,19 @@ const path = require('path');
 const fs = require('fs');
 const net = require('net');
 
-// Resolve persistent data folder cleanly in both dev and packaged EXE modes
+// Resolve persistent data folder cleanly in both dev and packaged EXE modes (avoids split-brain configs!)
 const devDataDir = path.join(__dirname, '..', 'data');
 if (app.isPackaged) {
   process.env.SHBAKH_EXE_PATH = process.execPath;
+  const repoRootData = path.join(path.dirname(process.execPath), '..', '..', 'data');
   const portableData = path.join(path.dirname(process.execPath), 'data');
-  process.env.SHBAKH_DATA_DIR = fs.existsSync(devDataDir) ? devDataDir : portableData;
+  if (fs.existsSync(path.join(repoRootData, 'config.json'))) {
+    process.env.SHBAKH_DATA_DIR = repoRootData;
+  } else if (fs.existsSync(path.join(devDataDir, 'config.json'))) {
+    process.env.SHBAKH_DATA_DIR = devDataDir;
+  } else {
+    process.env.SHBAKH_DATA_DIR = portableData;
+  }
 }
 
 const activeDataDir = process.env.SHBAKH_DATA_DIR || devDataDir;
@@ -247,9 +254,15 @@ function createTray() {
     { label: 'العودة للوضع القياسي', click: () => activateScene('normal') },
     { type: 'separator' },
     {
-      label: 'نسخ رابط تطبيق الجوال',
+      label: 'نسخ رابط التحكم (http://shbakh)',
       click: () => {
-        clipboard.writeText(`http://${getLocalLanIp()}:${activePort}/mobile`);
+        clipboard.writeText('http://shbakh');
+      }
+    },
+    {
+      label: 'نسخ رابط تحميل تطبيق الجوال (http://shbakh/download)',
+      click: () => {
+        clipboard.writeText('http://shbakh/download');
       }
     },
     { type: 'separator' },

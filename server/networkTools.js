@@ -143,13 +143,20 @@ async function runSpeedTest(onProgress) {
   const abortCtrl = new AbortController();
   const stopTimer = setTimeout(() => abortCtrl.abort(), dlDuration);
 
-  const worker = async () => {
+  const dlUrls = [
+    'https://proof.ovh.net/files/10Mb.dat',
+    'https://speed.cloudflare.com/__down?bytes=25000000'
+  ];
+  const worker = async (idx) => {
+    const baseU = dlUrls[idx % dlUrls.length];
     while (performance.now() - dlStart < dlDuration) {
       try {
-        const res = await fetch(`https://speed.cloudflare.com/__down?bytes=25000000&r=${Math.random()}`, {
-          signal: abortCtrl.signal
+        const sep = baseU.includes('?') ? '&' : '?';
+        const res = await fetch(`${baseU}${sep}r=${Math.random()}`, {
+          signal: abortCtrl.signal,
+          headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36' }
         });
-        if (!res.body) break;
+        if (!res.ok || !res.body) break;
         const reader = res.body.getReader();
         while (true) {
           const { done, value } = await reader.read();
@@ -178,7 +185,7 @@ async function runSpeedTest(onProgress) {
     }
   }, 600);
 
-  await Promise.all([worker(), worker(), worker(), worker()]);
+  await Promise.all([worker(0), worker(1), worker(2), worker(3)]);
   clearTimeout(stopTimer);
   clearInterval(progressTicker);
 
@@ -196,6 +203,7 @@ async function runSpeedTest(onProgress) {
       try {
         const r = await fetch(`https://speed.cloudflare.com/__up?r=${Math.random()}`, {
           method: 'POST',
+          headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36' },
           body: ulPayload,
           signal: AbortSignal.timeout(4000)
         });

@@ -116,7 +116,7 @@
       btn.onclick = () => {
         const pw = prompt('أدخل كلمة مرور الراوتر (المطبوعة أسفل الراوتر):', '');
         if (!pw) return;
-        api.saveRouterCredentials({ password: pw.trim() })
+        api.saveCredentials({ password: pw.trim() })
           .then(() => { notify('تم ربط الراوتر وضبط 4G/5G بنجاح!', 'success'); init(); })
           .catch((e) => notify(e.message, 'error'));
       };

@@ -1553,17 +1553,70 @@
     } catch (e) { notify(e.message, 'error'); }
   });
 
+  document.getElementById('a-apex-ping')?.addEventListener('click', async (ev) => {
+    const btn = ev.currentTarget;
+    btn.disabled = true;
+    notify('جاري قياس بنق الجوال (الراوتر + الإنترنت)...', 'info');
+    try {
+      const r0 = performance.now();
+      await rGet('/api/monitoring/status').catch(() => '');
+      const routerMs = Math.round(performance.now() - r0);
+      const netRes = await measureInternetMs(6);
+      openModal('قياس بنق الجوال الحي — SHBAKH Mobile Ping', `
+        <div style="display:flex; flex-direction:column; gap:7px">
+          <div class="row-item"><span>استجابة الراوتر (Wi-Fi LAN)</span><strong class="mono">${routerMs} ms</strong></div>
+          <div class="row-item"><span>استجابة الإنترنت (متوسط 6 قياسات)</span><strong class="mono">${netRes.avg ?? '--'} ms</strong></div>
+          <div class="row-item"><span>التذبذب (Jitter)</span><strong class="mono">${netRes.jitter ?? '--'} ms</strong></div>
+          <div class="row-item"><span>فقد الحزم (Packet Loss)</span><strong class="mono">${netRes.loss}%</strong></div>
+          <div class="banner ${netRes.loss === 0 && (netRes.avg || 999) <= 120 ? 'banner-ok' : 'banner-warn'}">
+            ${netRes.loss > 0 ? 'يوجد فقد حزم في الواي فاي — جرّب الاقتراب من الراوتر أو تفعيل MaxRange™ في DualMesh' : 'اتصال الجوال مستقر وسليم بدون فقد حزم!'}
+          </div>
+        </div>`);
+    } catch (e) { notify(e.message, 'error'); }
+    finally { btn.disabled = false; }
+  });
+
+  function openFirstRunRouterSetup() {
+    openModal('ربط تطبيق SHBAKH بالراوتر (مرة واحدة)', `
+      <div style="display:flex; flex-direction:column; gap:9px">
+        <div class="card-sub">أدخل عنوان الراوتر وكلمة مرور لوحة التحكم (المطبوعة أسفل الراوتر) لبدء التحكم المباشر دون الحاجة للكمبيوتر. تُحفظ بأمان على جوالك فقط.</div>
+        <input type="text" id="a-setup-host" class="input mono" value="${cfg.host || 'http://192.168.8.1'}" placeholder="http://192.168.8.1" />
+        <input type="password" id="a-setup-pass" class="input mono" placeholder="كلمة مرور الراوتر..." />
+        <button class="btn btn-primary" id="a-setup-save" style="width:100%">حفظ والاتصال بالراوتر الآن</button>
+      </div>
+    `, (b) => {
+      b.querySelector('#a-setup-save').onclick = async (ev) => {
+        const host = b.querySelector('#a-setup-host').value.trim() || 'http://192.168.8.1';
+        const pass = b.querySelector('#a-setup-pass').value;
+        if (!pass) return notify('أدخل كلمة مرور الراوتر أولاً', 'error');
+        ev.currentTarget.disabled = true;
+        cfg.host = host;
+        cfg.password = pass;
+        setPrefJson('router_cfg', cfg);
+        closeModal();
+        notify('تم حفظ البيانات — جاري الاتصال بالراوتر...', 'info');
+        await refreshAll();
+      };
+    });
+  }
+
   async function refreshAll() {
     renderStandaloneApps();
     renderCustomDomains();
     renderStandaloneSnaps();
+    if (!cfg.password) {
+      document.getElementById('a-status-banner').className = 'banner banner-warn';
+      document.getElementById('a-banner-txt').textContent = 'أدخل كلمة مرور الراوتر مرة واحدة لربط التطبيق';
+      openFirstRunRouterSetup();
+      return;
+    }
     await refreshTelemetry();
     loadDevicesAndSchedules();
   }
 
   if (unlockedSession) refreshAll();
   setInterval(() => {
-    if (unlockedSession && document.getElementById('ap-home').classList.contains('active')) {
+    if (unlockedSession && cfg.password && document.getElementById('ap-home').classList.contains('active')) {
       refreshTelemetry();
     }
   }, 3500);

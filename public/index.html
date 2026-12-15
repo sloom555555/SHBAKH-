@@ -1019,18 +1019,26 @@
                     <img id="portal-qr-img" alt="Portal QR" style="width:155px; height:155px; display:block" />
                   </div>
                   <div class="row-item" style="width:100%; justify-content:space-between">
-                    <span class="card-sub">الرابط المباشر:</span>
-                    <strong class="mono selectable" id="portal-url-lbl">http://192.168.8.3:3888/me</strong>
+                    <span class="card-sub">الدومين الرئيسي (برمز):</span>
+                    <strong class="mono selectable" style="color:var(--emerald)">http://shbakh</strong>
                   </div>
                   <div class="row-item" style="width:100%; justify-content:space-between">
-                    <span class="card-sub">الرابط المختصر:</span>
+                    <span class="card-sub">تحميل تطبيق الأندرويد:</span>
+                    <strong class="mono selectable" style="color:var(--accent-text)">http://shbakh/download</strong>
+                  </div>
+                  <div class="row-item" style="width:100%; justify-content:space-between">
+                    <span class="card-sub">بوابة العائلة (بدون رمز):</span>
                     <strong class="mono selectable" style="color:var(--accent-text)">http://my.shbakh</strong>
                   </div>
+                  <div class="row-item" style="width:100%; justify-content:space-between">
+                    <span class="card-sub">الرابط الاحتياطي:</span>
+                    <strong class="mono selectable" id="portal-url-lbl">http://192.168.8.1:3888/me</strong>
+                  </div>
                   <div style="display:flex; gap:8px; width:100%">
-                    <button class="btn btn-primary btn-sm" id="btn-copy-portal-url" style="flex:1">نسخ الرابط للمشاركة</button>
+                    <button class="btn btn-primary btn-sm" id="btn-copy-portal-url" style="flex:1">نسخ رابط البوابة</button>
                     <a class="btn btn-sm" href="/me" target="_blank" style="flex:1; text-decoration:none">معاينة صفحتي الآن</a>
                   </div>
-                  <button class="btn btn-sm" id="btn-fix-portal-domain" style="width:100%">إصلاح وتفعيل نطاق http://my.shbakh (جدار الحماية + IPv6 + DNS)</button>
+                  <button class="btn btn-sm" id="btn-fix-portal-domain" style="width:100%">إصلاح وتفعيل http://shbakh و http://my.shbakh (جدار الحماية + IPv6 + DNS)</button>
                 </div>
               </div>
             </div>
@@ -1333,9 +1341,9 @@
                     <img id="apk-qr-img" alt="APK QR" style="width:112px; height:112px; display:block" />
                   </div>
                   <div style="display:flex; flex-direction:column; gap:7px; flex:1; min-width:0">
-                    <div style="font-size:12.5px; font-weight:700" id="apk-status-lbl">امسح الباركود بكاميرا هاتفك الأندرويد لتحميل التطبيق وتثبيته مباشرة</div>
-                    <div class="mono card-sub" id="apk-url-lbl" style="word-break:break-all">http://192.168.8.3:3888/download/SHBAKH-Android.apk</div>
-                    <a class="btn btn-primary btn-sm" id="btn-download-apk" href="/download/SHBAKH-Android.apk" download style="text-decoration:none; width:fit-content">
+                    <div style="font-size:12.5px; font-weight:700" id="apk-status-lbl">امسح الباركود أو افتح http://shbakh/download لتحميل تطبيق الأندرويد مباشرة</div>
+                    <div class="mono card-sub" id="apk-url-lbl" style="word-break:break-all">http://shbakh/download</div>
+                    <a class="btn btn-primary btn-sm" id="btn-download-apk" href="/download" download style="text-decoration:none; width:fit-content">
                       <span data-icon="download" data-size="14"></span>
                       <span>تنزيل ملف APK مباشرة</span>
                     </a>
@@ -1347,9 +1355,9 @@
                     <img id="qr-img" alt="Web QR" style="width:96px; height:96px; display:block" />
                   </div>
                   <div style="flex:1; min-width:0; display:flex; flex-direction:column; gap:5px">
-                    <div style="font-size:13px; font-weight:700">واجهة الجوال عبر المتصفح (للآيفون والآيباد)</div>
-                    <div class="card-sub">الرابط: <strong class="mono selectable" id="qr-url">http://192.168.8.3:3888/mobile</strong></div>
-                    <div class="card-sub">رمز الربط (PIN): <strong class="mono selectable" id="qr-pin" style="color:var(--accent-text)">------</strong></div>
+                    <div style="font-size:13px; font-weight:700">لوحة التحكم عبر المتصفح (للجوال والآيفون — محمية برمز)</div>
+                    <div class="card-sub">الدومين الرئيسي: <strong class="mono selectable" id="qr-url">http://shbakh</strong></div>
+                    <div class="card-sub">رمز الدخول (PIN): <strong class="mono selectable" id="qr-pin" style="color:var(--accent-text)">------</strong></div>
                   </div>
                 </div>
               </div>

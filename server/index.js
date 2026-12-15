@@ -211,7 +211,11 @@ function isLanClient(req) {
 
 function isAllowedHost(req) {
   const hostNoPort = String(req.headers.host || '').toLowerCase().split(':')[0];
-  return ['127.0.0.1', 'localhost', getLocalLanIp(), 'my.shbakh', 'www.my.shbakh', 'me.shbakh', 'shbakh.lan', 'portal.shbakh', 'shbakh.local', 'my.shbakh.local'].includes(hostNoPort);
+  return [
+    '127.0.0.1', 'localhost', getLocalLanIp(),
+    'shbakh', 'www.shbakh', 'admin.shbakh',
+    'my.shbakh', 'www.my.shbakh', 'me.shbakh', 'shbakh.lan', 'portal.shbakh', 'shbakh.local', 'my.shbakh.local'
+  ].includes(hostNoPort);
 }
 
 function getCombinedFilterStatus() {
@@ -368,7 +372,7 @@ const server = http.createServer(async (req, res) => {
       return sendJson(res, 200, { ok: true, token });
     }
 
-    if (pathname === '/download/SHBAKH-Android.apk' && req.method === 'GET') {
+    if ((pathname === '/download' || pathname === '/download/' || pathname === '/apk' || pathname === '/download/SHBAKH-Android.apk') && req.method === 'GET') {
       if (!fs.existsSync(APK_FILE_PATH)) {
         res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
         return res.end('ملف تطبيق الأندرويد قيد التجهيز');
@@ -610,11 +614,12 @@ const server = http.createServer(async (req, res) => {
       const localIp = getLocalLanIp();
       const pin = store.data.security.pin;
       const lockOn = !!(store.data.security.lockEnabled && store.data.security.passwordHash);
-      const mobileUrl = lockOn ? `http://${localIp}:${activePort}/mobile` : `http://${localIp}:${activePort}/mobile?pin=${pin}`;
-      const mobileCleanUrl = `http://${localIp}:${activePort}/mobile`;
+      const adminFriendlyUrl = 'http://shbakh';
+      const mobileUrl = adminFriendlyUrl; // Protected by PIN/Password (برمز)
+      const mobileCleanUrl = adminFriendlyUrl;
       const portalUrl = `http://${localIp}:${activePort}/me`;
       const portalFriendlyUrl = 'http://my.shbakh';
-      const apkDownloadUrl = `http://${localIp}:${activePort}/download/SHBAKH-Android.apk`;
+      const apkDownloadUrl = 'http://shbakh/download';
       const apkAvailable = fs.existsSync(APK_FILE_PATH);
       const apkSizeMB = apkAvailable ? +(fs.statSync(APK_FILE_PATH).size / (1024 * 1024)).toFixed(2) : 0;
 
@@ -643,11 +648,14 @@ const server = http.createServer(async (req, res) => {
       return sendJson(res, 200, {
         ok: true,
         serverInfo: {
-          version: '7.5',
+          version: '7.6',
           localIp,
           pcHealth,
           port: activePort,
           pcUrl: `http://127.0.0.1:${activePort}`,
+          adminFriendlyUrl,
+          mobileFallbackUrl: `http://${localIp}:${activePort}/mobile`,
+          apkFallbackUrl: `http://${localIp}:${activePort}/download`,
           mobileUrl: mobileCleanUrl,
           portalUrl,
           portalFriendlyUrl,
@@ -1311,9 +1319,9 @@ const server = http.createServer(async (req, res) => {
       const cmdLauncher = path.join(ROOT_DIR, 'Start-SHBAKH.cmd');
       const target = fs.existsSync(packagedExe) ? packagedExe : cmdLauncher;
       const workDir = path.dirname(target);
+      // Do NOT kill current process before user accepts UAC — let the elevated script replace it safely!
       const elevatedCmd = `Get-Process SHBAKH -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue; Start-Sleep -Milliseconds 700; Start-Process -FilePath ''${target.replace(/'/g, "''''")}'' -WorkingDirectory ''${workDir.replace(/'/g, "''''")}''`;
       exec(`powershell -NoProfile -ExecutionPolicy Bypass -Command "Start-Process powershell.exe -Verb RunAs -WindowStyle Hidden -ArgumentList '-NoProfile -ExecutionPolicy Bypass -Command ${elevatedCmd}'"`, { windowsHide: true });
-      setTimeout(() => process.exit(0), 500);
       return sendJson(res, 200, { ok: true });
     }
 
@@ -1702,14 +1710,22 @@ const server = http.createServer(async (req, res) => {
     }
 
     const hostHeader = String(req.headers.host || '').toLowerCase().split(':')[0];
+    const ua = String(req.headers['user-agent'] || '');
+    const isMobileUa = /Android|iPhone|iPad|iPod|Mobile/i.test(ua);
+    const isAdminDomain = ['shbakh', 'www.shbakh', 'admin.shbakh'].includes(hostHeader);
     const isPortalHost = ['my.shbakh', 'www.my.shbakh', 'me.shbakh', 'shbakh.lan', 'portal.shbakh', 'shbakh.local', 'my.shbakh.local'].includes(hostHeader);
-    let relPath = (pathname === '/' && (isPortalHost || req._isPort80)) || pathname === '/me'
-      ? '/me.html'
-      : pathname === '/' || pathname === '/admin'
-        ? '/index.html'
-        : pathname === '/mobile'
-          ? '/mobile.html'
-          : pathname;
+    let relPath = pathname;
+    if (pathname === '/me' || (pathname === '/' && isPortalHost)) {
+      relPath = '/me.html';
+    } else if (pathname === '/mobile' || (pathname === '/' && isAdminDomain && isMobileUa)) {
+      relPath = '/mobile.html';
+    } else if (pathname === '/admin' || (pathname === '/' && isAdminDomain)) {
+      relPath = '/index.html';
+    } else if (pathname === '/' && req._isPort80) {
+      relPath = '/me.html';
+    } else if (pathname === '/') {
+      relPath = '/index.html';
+    }
     const safePath = path.normalize(path.join(PUBLIC_DIR, relPath));
     if (!safePath.startsWith(PUBLIC_DIR)) {
       res.writeHead(403);
@@ -1884,11 +1900,11 @@ async function startServer(customPort) {
     server.listen(activePort, '0.0.0.0', () => {
       const localIp = getLocalLanIp();
       console.log('====================================================');
-      console.log('  SHBAKH Control Engine v6.0 Running');
-      console.log(`  Desktop UI    : http://127.0.0.1:${activePort}`);
-      console.log(`  Mobile Admin  : http://${localIp}:${activePort}/mobile`);
-      console.log(`  Member Portal : http://${localIp}:${activePort}/me  (or http://my.shbakh)`);
-      console.log(`  DNS Filter(53): ${dnsRes.running ? 'ACTIVE on ' + localIp + ':53 (FW OPEN)' : 'INACTIVE (' + dnsRes.error + ')'}`);
+      console.log('  SHBAKH Apex v7.6 Control Engine Running');
+      console.log(`  Main Admin    : http://shbakh  (PIN Protected | Local: http://127.0.0.1:${activePort})`);
+      console.log(`  Android APK   : http://shbakh/download`);
+      console.log(`  Member Portal : http://my.shbakh  (or http://${localIp}:${activePort}/me)`);
+      console.log(`  DNS Filter(53): ${dnsRes.running ? 'ACTIVE on ' + localIp + ':53' : 'INACTIVE (' + dnsRes.error + ')'}`);
       console.log('====================================================');
       resolve({ port: activePort, localIp, dnsRunning: dnsRes.running });
     });

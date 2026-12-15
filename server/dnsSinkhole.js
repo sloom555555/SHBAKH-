@@ -28,6 +28,7 @@ const YOUTUBE_RESTRICT_DOMAINS = new Set([
   'www.youtube.com', 'm.youtube.com', 'youtubei.googleapis.com', 'youtube.googleapis.com', 'www.youtube-nocookie.com'
 ]);
 const LOCAL_PORTAL_DOMAINS = new Set([
+  'shbakh', 'www.shbakh', 'admin.shbakh',
   'my.shbakh', 'www.my.shbakh', 'me.shbakh', 'shbakh.lan', 'portal.shbakh', 'shbakh.local', 'my.shbakh.local'
 ]);
 

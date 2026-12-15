@@ -200,8 +200,8 @@
 
     const sumPcIpEl = document.getElementById('sum-pc-ip');
     if (sumPcIpEl && pcH.ip) {
-      sumPcIpEl.textContent = `${pcH.ip} (${pcH.isStaticIp ? 'ثابت' : 'غير مثبت'}${pcH.hasBrokenDns ? ' • DNS يحتاج إصلاح' : ''})`;
-      sumPcIpEl.style.color = pcH.isStaticIp && !pcH.hasBrokenDns ? 'var(--emerald)' : 'var(--amber)';
+      sumPcIpEl.textContent = `${pcH.ip} (${pcH.linkSpeed || 'Ethernet'}${pcH.hasBrokenDns ? ' • DNS يحتاج إصلاح' : ''})`;
+      sumPcIpEl.style.color = !pcH.hasBrokenDns ? 'var(--emerald)' : 'var(--amber)';
     }
 
     // 0. Detect Router Factory Reset / Password Mismatch and offer 1-Click Inline Reconnect + Auto-Tune!
@@ -219,7 +219,7 @@
         btn.disabled = true;
         btn.textContent = 'جاري الربط وتقوية 4G/5G...';
         try {
-          await api.saveRouterCredentials({ password: pw });
+          await api.saveCredentials({ password: pw });
           notify('تم ربط الراوتر وتثبيت أقوى ترددات 4G+ و 5G وتفعيل Open NAT بنجاح!', 'success');
           await init();
         } catch (e) {
@@ -231,12 +231,12 @@
       return;
     }
 
-    // 0b. Highlight if PC has broken DNS (8.8.4.3 / 8.8.8.8) or NIC Interrupt Moderation causing game lag!
-    if (pcH.hasBrokenDns || pcH.interruptModerationOn || pcH.rscEnabled || !pcH.isStaticIp) {
+    // 0b. Highlight ONLY real PC issues (broken DNS / AFD 64KB cap / RSC) — never false-alarm on normal DHCP!
+    if (pcH.hasBrokenDns || pcH.rscEnabled) {
       banner.className = 'banner banner-warn';
-      text.textContent = 'تم رصد إعدادات تسبب لاق وتقطيع في الألعاب على الكمبيوتر (DNS بطيء أو تجميع حزم كرت الشبكة). اضغط الزر لضبطها وتثبيت الـ IP فوراً:';
-      actions.innerHTML = `<button class="btn btn-primary btn-sm" id="btn-banner-boost-now">إزالة لاق الألعاب وتثبيت IP الآن</button>`;
-      document.getElementById('btn-banner-boost-now').onclick = () => runFullNetworkBoost();
+      text.textContent = 'تم رصد إعدادات تسبب بطء التحميل أو لاق الألعاب على الكمبيوتر (DNS غير سليم أو قيد 64KB). اضغط الزر لضبطها فوراً:';
+      actions.innerHTML = `<button class="btn btn-primary btn-sm" id="btn-banner-boost-now">إصلاح وضبط الشبكة الآن</button>`;
+      document.getElementById('btn-banner-boost-now').onclick = () => runFullNetworkBoost(false);
       return;
     }
 
@@ -1896,7 +1896,7 @@
     };
   };
   bindSec('sec-nat', 'nat', (v) => ({ coneNat: v }));
-  bindSec('sec-dmz', 'dmz', (v) => ({ enabled: v, ip: state.wifiSec?.security?.dmzIp || '192.168.8.3' }));
+  bindSec('sec-dmz', 'dmz', (v) => ({ enabled: v, ip: state.serverInfo?.localIp || state.wifiSec?.security?.dmzIp || '192.168.8.100' }));
   bindSec('sec-upnp', 'upnp', (v) => ({ enabled: v }));
   bindSec('sec-sip', 'sip', (v) => ({ enabled: v }));
   bindSec('sec-fw', 'firewall', (v) => ({ firewallEnabled: v }));
@@ -1922,20 +1922,32 @@
   };
 
   document.getElementById('side-watchdog-toggle').onchange = async (e) => {
-    await api.saveWatchdog({ enabled: e.target.checked });
-    notify(e.target.checked ? 'تم تفعيل حارس تردد 5G التلقائي' : 'تم إيقاف الحارس التلقائي', 'info');
+    try {
+      await api.saveWatchdog({ enabled: e.target.checked });
+      notify(e.target.checked ? 'تم تفعيل حارس تردد 5G التلقائي' : 'تم إيقاف الحارس التلقائي', 'info');
+    } catch (err) {
+      e.target.checked = !e.target.checked;
+      notify(err.message, 'error');
+    }
   };
 
   document.querySelectorAll('.mode-btn').forEach((btn) => {
     btn.onclick = async () => {
       const scene = btn.dataset.scene;
-      const res = await api.activateScene(scene);
-      state.activeScene = res.activeScene;
-      state.networkApps = res.networkApps;
-      document.querySelectorAll('.mode-btn').forEach((b) => b.classList.toggle('active', b.dataset.scene === scene));
-      renderNetApps();
-      renderDnsLogs(res.dnsStatus);
-      notify('تم تفعيل نمط التشغيل بنجاح', 'success');
+      btn.disabled = true;
+      try {
+        const res = await api.activateScene(scene);
+        state.activeScene = res.activeScene;
+        state.networkApps = res.networkApps;
+        document.querySelectorAll('.mode-btn').forEach((b) => b.classList.toggle('active', b.dataset.scene === scene));
+        renderNetApps();
+        renderDnsLogs(res.dnsStatus);
+        notify('تم تفعيل نمط التشغيل بنجاح', 'success');
+      } catch (err) {
+        notify(err.message, 'error');
+      } finally {
+        btn.disabled = false;
+      }
     };
   });
 
@@ -1943,24 +1955,35 @@
     btn.onclick = async () => {
       const minutes = Number(btn.dataset.startTimer);
       const scene = document.getElementById('timer-scene-sel').value;
-      const res = await api.startTimer({ minutes, scene });
-      state.focusTimer = res.focusTimer;
-      state.activeScene = res.activeScene;
-      state.networkApps = res.networkApps;
-      document.querySelectorAll('.mode-btn').forEach((b) => b.classList.toggle('active', b.dataset.scene === res.activeScene));
-      renderNetApps();
-      notify(`تم بدء المؤقت لمدة ${minutes} دقيقة`, 'success');
+      btn.disabled = true;
+      try {
+        const res = await api.startTimer({ minutes, scene });
+        state.focusTimer = res.focusTimer;
+        state.activeScene = res.activeScene;
+        state.networkApps = res.networkApps;
+        document.querySelectorAll('.mode-btn').forEach((b) => b.classList.toggle('active', b.dataset.scene === res.activeScene));
+        renderNetApps();
+        notify(`تم بدء المؤقت لمدة ${minutes} دقيقة`, 'success');
+      } catch (err) {
+        notify(err.message, 'error');
+      } finally {
+        btn.disabled = false;
+      }
     };
   });
 
   document.getElementById('btn-stop-timer').onclick = async () => {
-    const res = await api.stopTimer();
-    state.focusTimer = res.focusTimer;
-    state.activeScene = res.activeScene;
-    state.networkApps = res.networkApps;
-    document.querySelectorAll('.mode-btn').forEach((b) => b.classList.toggle('active', b.dataset.scene === 'normal'));
-    renderNetApps();
-    notify('تم إيقاف المؤقت والعودة للوضع القياسي', 'info');
+    try {
+      const res = await api.stopTimer();
+      state.focusTimer = res.focusTimer;
+      state.activeScene = res.activeScene;
+      state.networkApps = res.networkApps;
+      document.querySelectorAll('.mode-btn').forEach((b) => b.classList.toggle('active', b.dataset.scene === 'normal'));
+      renderNetApps();
+      notify('تم إيقاف المؤقت والعودة للوضع القياسي', 'info');
+    } catch (err) {
+      notify(err.message, 'error');
+    }
   };
 
   document.getElementById('btn-start-speed').onclick = async (e) => {
@@ -1993,19 +2016,28 @@
   };
 
   document.getElementById('pref-startup').onchange = async (e) => {
-    const res = await api.setWindowsStartup(e.target.checked);
-    e.target.checked = res.startupEnabled;
-    notify(res.startupEnabled ? 'تم تفعيل التشغيل التلقائي مع بدء Windows' : 'تم إيقاف التشغيل التلقائي', 'success');
+    try {
+      const res = await api.setWindowsStartup(e.target.checked);
+      e.target.checked = res.startupEnabled;
+      notify(res.startupEnabled ? 'تم تفعيل التشغيل التلقائي مع بدء Windows' : 'تم إيقاف التشغيل التلقائي', 'success');
+    } catch (err) {
+      e.target.checked = !e.target.checked;
+      notify(err.message, 'error');
+    }
   };
 
   document.getElementById('btn-export-cfg').onclick = async () => {
-    const res = await api.exportBackup();
-    const blob = new Blob([JSON.stringify(res.backup, null, 2)], { type: 'application/json' });
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = `SHBAKH-Config-${new Date().toISOString().slice(0, 10)}.json`;
-    a.click();
-    notify('تم تصدير ملف الإعدادات', 'success');
+    try {
+      const res = await api.exportBackup();
+      const blob = new Blob([JSON.stringify(res.backup, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `SHBAKH-Config-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      notify('تم تصدير ملف الإعدادات', 'success');
+    } catch (err) {
+      notify(err.message, 'error');
+    }
   };
 
   document.getElementById('inp-import-cfg').onchange = async (e) => {
@@ -2036,8 +2068,12 @@
 
   document.getElementById('btn-reboot-router').onclick = async () => {
     if (!confirm('تأكيد إعادة تشغيل الراوتر الآن؟ سينقطع الاتصال لمدة دقيقة تقريباً.')) return;
-    await api.rebootRouter();
-    notify('تم إرسال أمر إعادة التشغيل إلى الراوتر', 'info');
+    try {
+      await api.rebootRouter();
+      notify('تم إرسال أمر إعادة التشغيل إلى الراوتر', 'info');
+    } catch (err) {
+      notify(err.message, 'error');
+    }
   };
 
   document.getElementById('btn-save-creds').onclick = async () => {
@@ -2458,17 +2494,17 @@
       const res = await api.fixPortalDomain({ fixIpv6Apn: true });
       const p = res.portal || {};
       const row = (lbl, ok) => `<div class="row-item"><span>${lbl}</span><span class="tag ${ok ? 'tag-success' : 'tag-danger'}">${ok ? 'شغّال' : 'يحتاج إصلاح'}</span></div>`;
-      openModal('حالة نطاق http://my.shbakh', `
+      openModal('حالة نطاقات http://shbakh و http://my.shbakh', `
         <div style="display:flex; flex-direction:column; gap:8px">
-          ${row('المنفذ 80 (فتح مباشر بدون رقم منفذ)', p.port80Listening)}
+          ${row('المنفذ 80 (فتح مباشر لـ http://shbakh و http://my.shbakh بدون أرقام)', p.port80Listening)}
           ${row('خادم DNS المحلي (المنفذ 53)', p.dnsRunning)}
           ${row('جدار حماية ويندوز للجوالات (53 / 80 / 3888)', p.firewallOpen)}
-          ${row('تسجيل النطاق على الكمبيوتر (hosts)', p.hostsOk)}
+          ${row('تسجيل النطاقات على الكمبيوتر (hosts)', p.hostsOk)}
           ${row('توجيه DHCP الراوتر إلى هذا الكمبيوتر', p.routerDhcpOk)}
           ${row('إيقاف تسرب IPv6 DNS بالراوتر (IPv4-Only)', p.apnIpv4Only)}
           <div class="banner ${p.ok ? 'banner-ok' : 'banner-warn'}" style="margin-top:6px">
             ${p.ok
-              ? 'تم تفعيل http://my.shbakh بالكامل! افتحه على الكمبيوتر فوراً، وللجوالات أطفئ الواي فاي وأعد تشغيله مرة واحدة ثم افتح http://my.shbakh'
+              ? 'تم التفعيل بالكامل! افتح http://shbakh (الإدارة برمز) أو http://shbakh/download (تحميل الأندرويد) أو http://my.shbakh (العائلة). للجوالات: أطفئ الواي فاي وأعد تشغيله مرة واحدة.'
               : escapeHtml((p.issues || []).join(' • '))}
           </div>
         </div>
@@ -3237,7 +3273,7 @@
     openModal('قنّاص الأبراج — TowerLock AI™ (موجّه موضع الراوتر الحي)', '<div class="card-sub">جاري تحميل الرادار...</div>', (bodyEl) => {
       renderTlModal(bodyEl);
       towerLockTimer = setInterval(() => {
-        if (!document.getElementById('modal-backdrop')?.classList.contains('open')) {
+        if (!document.getElementById('app-modal')?.classList.contains('open')) {
           clearInterval(towerLockTimer);
           towerLockTimer = null;
           return;
@@ -3286,7 +3322,7 @@
           b.onclick = async () => {
             b.disabled = true;
             try {
-              await api.setDeviceBlock(b.dataset.pgBlk, b.dataset.pgNm, b.dataset.pgSt === '1');
+              await api.setDeviceBlock({ mac: b.dataset.pgBlk, hostname: b.dataset.pgNm, blocked: b.dataset.pgSt === '1' });
               notify('تم تحديث حالة الجهاز في الراوتر', 'success');
               closeModal();
             } catch (err) { notify(err.message, 'error'); b.disabled = false; }

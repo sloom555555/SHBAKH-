@@ -117,7 +117,7 @@ const STRICT_EXTRA_DOMAINS = [
 
 // Essential domains & root suffixes that must NEVER be blocked by AdBlocker to guarantee zero breakage for games, CDNs, & apps
 const SAFE_CORE_ALLOWLIST = new Set([
-  'localhost', 'homerouter.cpe', 'my.shbakh', 'www.my.shbakh', 'me.shbakh', 'shbakh.lan', 'portal.shbakh', 'shbakh.local',
+  'localhost', 'homerouter.cpe', 'shbakh', 'www.shbakh', 'admin.shbakh', 'my.shbakh', 'www.my.shbakh', 'me.shbakh', 'shbakh.lan', 'portal.shbakh', 'shbakh.local',
   'google.com', 'www.google.com', 'googleapis.com', 'gstatic.com', 'www.gstatic.com',
   'apple.com', 'icloud.com', 'microsoft.com', 'msftconnecttest.com', 'captive.apple.com',
   'connectivitycheck.gstatic.com', 'clients3.google.com', 'whatsapp.net', 'g.whatsapp.net',
