@@ -1,6 +1,7 @@
 # Dependencies & Build Outputs
 node_modules/
 release/
+release-assets/
 android-app/build/
 
 # Private User Config, Router Passwords, Sessions & Signing Keys (NEVER commit!)
@@ -16,3 +17,4 @@ android-app/*.keystore
 *.log
 .DS_Store
 Thumbs.db
+
