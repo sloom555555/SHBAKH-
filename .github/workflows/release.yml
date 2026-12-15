@@ -1,0 +1,93 @@
+name: Build & Publish SHBAKH Release (PC + Android)
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag (e.g. v7.5.0)'
+        required: true
+        default: 'v7.5.0'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build Windows Desktop Bundle (SHBAKH.exe)
+        run: npm run build:exe
+
+      - name: Package PC & Android Release Assets
+        shell: pwsh
+        run: |
+          $tag = if ("${{ github.event_name }}" -eq "workflow_dispatch") { "${{ github.event.inputs.tag }}" } else { "${{ github.ref_name }}" }
+          $outDir = "dist-release"
+          New-Item -ItemType Directory -Force -Path $outDir | Out-Null
+
+          # Clean any accidental private files before zipping
+          $pcDir = "release\SHBAKH-win32-x64"
+          Remove-Item -Path "$pcDir\data\config.json","$pcDir\data\router-session.json" -Force -ErrorAction SilentlyContinue
+          Copy-Item -Path "README.md" -Destination "$pcDir\README.md" -Force
+
+          $pcZip = "$outDir\SHBAKH-PC-$tag-win64.zip"
+          Compress-Archive -Path "$pcDir\*" -DestinationPath $pcZip -CompressionLevel Optimal -Force
+
+          $apkOut = "$outDir\SHBAKH-Android-$tag.apk"
+          Copy-Item -Path "SHBAKH-Android.apk" -Destination $apkOut -Force
+
+          $notes = @"
+          # شَبَكَة — SHBAKH Apex $tag (PC + Android)
+
+          الإصدار الرسمي الأول من **SHBAKH Apex** للكمبيوتر (Windows 64-bit) وتطبيق الأندرويد المستقل!
+
+          ## ملفات التحميل
+          - **للكمبيوتر (Windows 64-bit):** حمّل ``SHBAKH-PC-$tag-win64.zip``، فك الضغط، وشغّل ``SHBAKH.exe``.
+          - **للجوال (Android):** حمّل ``SHBAKH-Android-$tag.apk`` وثبّته مباشرة (يعمل مع الراوتر حتى والكمبيوتر مطفأ).
+
+          ## أبرز المميزات والتقنيات الخاصة
+          - **SHBAKH PulseEngine™:** ضبط ذكي حقيقي للبنق وقياس **Bufferbloat (`S+` إلى `D`)** ومقارنة أسرع DNS بدون قطع للاتصال.
+          - **DualMesh Shield™:** تقوية إشارة الواي فاي 6 ومنع تعارض القنوات بين الراوتر الأساسي والمقوي (`MaxRange™` / `TurboWiFi 6™` / `AutoMesh™`).
+          - **TowerLock AI™:** موجّه موضع الراوتر الحي (`+dB Compass`) ومنحنى استقرار 5G/4G وراصد تبدّل الأبراج (`PCI Drift`).
+          - **PingGuard Live™:** كشف الجهاز الساحب للسرعة والمسبب للاق الألعاب على الراوترين مع إيقاف فوري.
+          - **RouterCore™ (تعدد الراوترات):**
+            - دعم كامل: **Huawei HiLink (`H122-373` / `H112` / `B818`)** و **Brovi / Zowee 5G CPE 5 (`H155-381` / `H158`)**
+            - دعم متوسط: **ZTE 5G CPE (`MC801A` / `MC888` / `MC889`)** و **TP-Link 5G / Archer (`NX200` / `AX55` / `MR600`)**
+            - دعم أساسي/قليل: **Universal Mode** لأي راوتر منزلي أو ألياف
+            - قريباً: MikroTik RouterOS v7، OpenWrt / GL.iNet، Nokia FastMile 5G، OPPO 5G، Huawei Mesh HarmonyOS
+          - **SHBAKH NovaPortal™ (`http://my.shbakh`):** بوابة عائلية شخصية لكل جهاز مع اختبار `NovaPing™` ومانع إعلانات ذاتي.
+          - **SHBAKH ReportCard™:** توليد ونسخ التقرير الفني الحي للشبكة بضغطة زر.
+          "@
+          [System.IO.File]::WriteAllText("$outDir\RELEASE_NOTES.md", $notes, (New-Object System.Text.UTF8Encoding($false)))
+          echo "RELEASE_TAG=$tag" >> $env:GITHUB_ENV
+          Get-ChildItem $outDir | Format-Table Name, Length
+
+      - name: Publish GitHub Release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $tag = $env:RELEASE_TAG
+          $pcFile = "dist-release/SHBAKH-PC-$tag-win64.zip#SHBAKH-PC-$tag-win64.zip"
+          $apkFile = "dist-release/SHBAKH-Android-$tag.apk#SHBAKH-Android-$tag.apk"
+          gh release view $tag 2>$null
+          if ($LASTEXITCODE -eq 0) {
+            gh release upload $tag $pcFile $apkFile --clobber
+          } else {
+            gh release create $tag $pcFile $apkFile --title "SHBAKH Apex $tag — PC & Android Release" --notes-file "dist-release/RELEASE_NOTES.md" --latest
+          }

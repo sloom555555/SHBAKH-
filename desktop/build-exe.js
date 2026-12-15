@@ -175,6 +175,8 @@ async function build() {
       ignore: [
         /^\/release($|\/)/,
         /^\/android-app($|\/)/,
+        /^\/\.git($|\/)/,
+        /^\/\.github($|\/)/,
         /^\/public\/css\/liquid-glass\.css$/,
         /^\/public\/js\/atmosphere\.js$/
       ],
