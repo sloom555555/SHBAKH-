@@ -269,6 +269,10 @@ class ShbakhApi {
   detectRouter(host = '') { return this.req('/api/routers/detect', 'POST', { host }); }
   setRouterDriver(payload = {}) { return this.req('/api/routers/driver', 'POST', payload); }
   getReportCard() { return this.req('/api/apex/report-card'); }
+  getGamesPing() { return this.req('/api/apex/games-ping'); }
+  getIntruderScan() { return this.req('/api/apex/intruder-scan'); }
+  trustIntruder(payload = {}) { return this.req('/api/apex/intruder-trust', 'POST', payload); }
+  getLeakCheck() { return this.req('/api/apex/leak-check'); }
   emergencyRestore(payload = {}) { return this.req('/api/emergency/restore', 'POST', payload); }
   runDoctor() { return this.req('/api/tools/doctor', 'POST', {}); }
   getBandwidthRadar() { return this.req('/api/tools/bandwidth-radar'); }

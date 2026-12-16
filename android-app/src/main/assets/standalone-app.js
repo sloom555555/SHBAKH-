@@ -1474,15 +1474,16 @@
       ['Brovi / Zowee 5G CPE 5 (H155-381 / H158)', 'دعم كامل 95%', 'tag-success', 'قراءة 5G + قفل الترددات + Wi-Fi 6 + Open NAT + الأجهزة + إعادة التشغيل'],
       ['MikroTik RouterOS v7 (REST API)', 'دعم كامل 90%', 'tag-success', 'REST API: موارد + LTE/5G + DHCP + Queues + إعادة التشغيل (عبر الكمبيوتر)'],
       ['OpenWrt & GL.iNet (Flint 2 / Spitz AX)', 'دعم متوسط 85%', 'tag-accent', 'uBUS JSON-RPC: لوحة + أجهزة + إعادة تشغيل + توافق SQM (عبر الكمبيوتر)'],
+      ['Huawei AX3 / Mesh 3 (HarmonyOS)', 'دعم متوسط 75%', 'tag-accent', 'JSON API: نظام + أجهزة + خطة منع تداخل DualMesh (عبر الكمبيوتر)'],
       ['ZTE 5G CPE (MC801A / MC888 / MC889)', 'دعم متوسط 75%', 'tag-accent', 'قراءة إشارة 5G/4G + قفل ترددات GoForm + الأجهزة + إعادة التشغيل (عبر الكمبيوتر)'],
+      ['Nokia FastMile 5G (3.1 / 3.2)', 'دعم متوسط 70%', 'tag-accent', 'قراءة إشارة 5G/4G عبر CGI JSON + موجّه البرج (عبر الكمبيوتر)'],
       ['TP-Link 5G & Archer (NX200 / AX55 / MR600)', 'دعم متوسط 60%', 'tag-accent', 'كشف تلقائي + DualMesh + أجهزة + إعادة تشغيل + PulseEngine (عبر الكمبيوتر)'],
       ['أي راوتر منزلي / ألياف (Universal Mode)', 'دعم قليل 35%', 'tag-neutral', 'PulseEngine للبنق + DNS + AdBlock + NovaPortal my.shbakh (عبر الكمبيوتر)']
     ];
     const upcoming = [
-      ['Nokia FastMile 5G (3.1 / 3.2)', 'دعم متوسط قريباً'],
       ['OPPO 5G CPE (T1a / T2)', 'دعم متوسط قريباً'],
-      ['Huawei AX3 / Mesh 3 (HarmonyOS)', 'دعم متوسط قريباً'],
-      ['ASUS ROG / RT-AX (ASUSWRT Merlin)', 'دعم كامل قريباً']
+      ['ASUS ROG / RT-AX (ASUSWRT Merlin)', 'دعم كامل قريباً'],
+      ['Ubiquiti UniFi (UDM / UCG)', 'دعم كامل قريباً']
     ];
     const sHtml = supported.map(([n, lv, cls, d]) => `
       <div class="row-item" style="flex-direction:column;align-items:stretch;gap:3px">
@@ -1603,6 +1604,56 @@
         });
     } catch (e) { notify(e.message, 'error'); }
     finally { btn.disabled = false; }
+  });
+
+  document.getElementById('a-apex-intruder')?.addEventListener('click', async () => {
+    notify('NetGuard™ يفحص الأجهزة المتصلة بالراوترين...', 'info');
+    try {
+      await loadDevicesAndSchedules();
+      const trustedMacs = new Set(getPrefJson('trusted_macs', []));
+      const active = (devices || []).filter((d) => d.active);
+      const renderIntruder = () => {
+        const rows = active.map((d) => {
+          const mac = String(d.mac || '').toUpperCase();
+          const tr = trustedMacs.has(mac);
+          return `<div class="row-item" style="font-size:11.5px">
+            <div><strong>${d.name || d.ip}</strong><div class="card-sub mono">${d.ip} • ${mac}</div></div>
+            <div style="display:flex;gap:4px">
+              ${tr ? '<span class="tag tag-success">موثوق</span>' : `<button class="btn btn-primary btn-sm" data-atr="${mac}">اعتماد</button>`}
+            </div>
+          </div>`;
+        }).join('');
+        openModal('كاشف المتطفلين — NetGuard™', `
+          <div style="display:flex;flex-direction:column;gap:6px">
+            <div class="card-sub">الأجهزة النشطة حالياً (${active.length}) — اضغط "اعتماد" للأجهزة المعروفة، وللحظر استخدم تبويب الأجهزة.</div>
+            ${rows || '<div class="card-sub">لا توجد أجهزة نشطة</div>'}
+          </div>`, (b) => {
+            b.querySelectorAll('[data-atr]').forEach((el) => {
+              el.onclick = () => {
+                trustedMacs.add(el.dataset.atr);
+                setPrefJson('trusted_macs', [...trustedMacs]);
+                notify('تم اعتماد الجهاز كموثوق', 'success');
+                renderIntruder();
+              };
+            });
+          });
+      };
+      renderIntruder();
+    } catch (e) { notify(e.message, 'error'); }
+  });
+
+  document.getElementById('a-apex-help')?.addEventListener('click', () => {
+    const items = [
+      ['PulseEngine™ الذكي (آمن بدون قطع)', 'يقيس إشارة 5G وبنق جوالك ويفعّل Open NAT للألعاب. لا يغيّر التردد إلا إذا كانت الإشارة ضعيفة أو اخترت الفحص العميق (مع رجوع تلقائي).'],
+      ['DualMesh™ (تقوية الراوترين)', 'يضبط قناة 2.4GHz و 5GHz بدون تعارض بين الراوتر الأساسي والمقوي (MaxRange لاختراق الجدران أو TurboWiFi 6 للألعاب). يحدّث الواي فاي 2 ثانية فقط.'],
+      ['TowerLock™ (موجّه موضع الراوتر)', 'احمل جوالك بيدك وحرّك الراوتر — يعرض لك تحسن SINR بالـ +dB لحظة بلحظة لإيجاد أقوى مكان لإشارة 5G.'],
+      ['بنق الجوال و DNS السريع', 'يقيس بنق الواي فاي للراوتر والإنترنت وفقد الحزم، ويتيح لك تغيير DNS الراوتر (STC / Quad9 / Cloudflare / تلقائي) بضغطة زر.'],
+      ['NetGuard™ (كاشف المتطفلين)', 'يعرض الأجهزة المتصلة بالراوتر الأساسي والمقوي لتمييز الأجهزة الموثوقة من الغريبة.'],
+      ['زر الطوارئ الآمن', 'يلغي جميع فلاتر الحظر ويعيد DNS الراوتر لطبيعته فوراً بدون فورمات وبدون مسح اسم أو كلمة مرور الواي فاي.'],
+      ['الحظر والجدولة (بدون كمبيوتر)', 'يعمل مباشرة داخل نواة الراوتر فيحجب التطبيقات أو المواقع أو يجدول قطع النت حتى والكمبيوتر مطفأ.']
+    ];
+    const html = items.map(([t, d]) => `<div class="row-item" style="flex-direction:column;align-items:stretch;gap:3px"><strong style="font-size:12px">${t}</strong><div class="card-sub" style="line-height:1.5">${d}</div></div>`).join('');
+    openModal('دليل شرح كل زر وميزة — SHBAKH v8.5', `<div style="display:flex;flex-direction:column;gap:6px">${html}</div>`);
   });
 
   function openFirstRunRouterSetup() {

@@ -459,6 +459,146 @@ class PingWatchdog {
   }
 }
 
+// ---------- GameRoute Optimizer™: Multi-Region Game Server Ping Advisor ----------
+const GAME_SERVERS = [
+  { id: 'me_bahrain', game: 'Valorant / Fortnite / COD (البحرين)', region: 'الشرق الأوسط — البحرين', host: 'dynamodb.me-south-1.amazonaws.com', port: 443 },
+  { id: 'me_uae', game: 'Steam / CS2 / Dota 2 (دبي)', region: 'الشرق الأوسط — الإمارات', host: '185.25.183.52', port: 27031 },
+  { id: 'me_aws_uae', game: 'PUBG / Rocket League / Apex (الإمارات)', region: 'الشرق الأوسط — AWS UAE', host: 'dynamodb.me-central-1.amazonaws.com', port: 443 },
+  { id: 'ksa_core', game: 'السيرفرات المحلية ومقسم STC (الرياض)', region: 'السعودية — الرياض', host: '84.235.6.55', port: 53 },
+  { id: 'discord_voice', game: 'Discord الصوت والبث', region: 'ألعاب وصوت', host: '162.159.135.42', port: 443 },
+  { id: 'eu_frankfurt', game: 'أوروبا — فرانكفورت (Valorant/EA/LoL)', region: 'أوروبا الوسطى', host: 'dynamodb.eu-central-1.amazonaws.com', port: 443 },
+  { id: 'eu_london', game: 'أوروبا — لندن (COD/FIFA)', region: 'بريطانيا', host: 'dynamodb.eu-west-2.amazonaws.com', port: 443 }
+];
+
+async function runGameServerRadar() {
+  const rows = await Promise.all(GAME_SERVERS.map(async (g) => {
+    const samples = [];
+    for (let i = 0; i < 3; i++) {
+      const ms = await tcpRttOnce(g.host, g.port, 2200);
+      if (ms !== null) samples.push(ms);
+    }
+    if (!samples.length) {
+      return { ...g, ok: false, avgMs: null, minMs: null, jitterMs: null, grade: 'غير متاح' };
+    }
+    const avgMs = +(samples.reduce((a, b) => a + b, 0) / samples.length).toFixed(1);
+    const minMs = Math.min(...samples);
+    const jitterMs = samples.length > 1
+      ? +(samples.slice(1).reduce((a, t, i) => a + Math.abs(t - samples[i]), 0) / (samples.length - 1)).toFixed(1)
+      : 0;
+    const grade = avgMs <= 35 ? 'ممتاز للألعاب' : avgMs <= 75 ? 'جيد جداً' : avgMs <= 125 ? 'متوسط' : 'مرتفع';
+    return { ...g, ok: true, avgMs, minMs, jitterMs, grade };
+  }));
+
+  rows.sort((a, b) => (a.avgMs ?? 9999) - (b.avgMs ?? 9999));
+  const bestMe = rows.find((r) => r.ok && r.id.startsWith('me_')) || rows.find((r) => r.ok);
+  const bestEu = rows.find((r) => r.ok && r.id.startsWith('eu_'));
+  const recommendation = bestMe
+    ? `أفضل سيرفر لك الآن هو: ${bestMe.game} (${bestMe.avgMs}ms • jitter ${bestMe.jitterMs}ms)${bestEu ? ` — وأفضل سيرفر أوروبي: ${bestEu.game} (${bestEu.avgMs}ms)` : ''}`
+    : 'تعذر قياس سيرفرات الألعاب حالياً، تحقق من اتصال الإنترنت.';
+
+  return { rows, bestMe, bestEu, recommendation, testedAt: Date.now() };
+}
+
+// ---------- NetGuard Intruder Alert™: Unknown Device Scanner ----------
+async function scanNetworkIntruders(huawei, store) {
+  const devices = await huawei.getDevices().catch(() => []);
+  const meta = store?.data?.deviceMeta || {};
+  const known = new Set((store?.data?.knownMacs || []).map((m) => String(m).toUpperCase()));
+
+  const active = devices.filter((d) => d.active);
+  const unknowns = [];
+  const trusted = [];
+
+  for (const d of active) {
+    const mac = String(d.mac || '').toUpperCase();
+    const m = meta[mac] || {};
+    const isTrusted = !!m.trusted || (known.has(mac) && m.trusted !== false);
+    const entry = {
+      mac,
+      ip: d.ip,
+      name: d.displayName || d.hostname || d.ip,
+      viaSecondaryRouter: !!d.viaSecondaryRouter,
+      connectionBadge: d.connectionBadge || (d.viaSecondaryRouter ? 'المقوي' : 'الأساسي'),
+      blocked: !!d.blocked,
+      trusted: isTrusted,
+      downMbps: +((d.downKbps || 0) / 1000).toFixed(2)
+    };
+    if (isTrusted) trusted.push(entry);
+    else unknowns.push(entry);
+  }
+
+  return {
+    totalActive: active.length,
+    trustedCount: trusted.length,
+    unknownCount: unknowns.length,
+    unknowns,
+    trusted,
+    verdict: unknowns.length === 0
+      ? `شبكتك آمنة 100% — جميع الأجهزة المتصلة (${active.length}) معروفة وموثوقة.`
+      : `تم رصد ${unknowns.length} جهاز غير معتمد حالياً على الشبكة — يمكنك اعتماده أو حظره فوراً!`,
+    scannedAt: Date.now()
+  };
+}
+
+// ---------- LeakShield™: DNS, IPv6 & Domain Security Audit ----------
+async function runLeakShieldCheck({ huawei, dnsSinkhole, checkPcNetworkHealth, getPortalStatus, localIp }) {
+  const [pcHealth, wifiSec, tel] = await Promise.all([
+    checkPcNetworkHealth().catch(() => ({})),
+    huawei.getWifiAndSecurity(localIp).catch(() => null),
+    huawei.getFullTelemetry().catch(() => null)
+  ]);
+  const pStat = getPortalStatus ? getPortalStatus() : { port80Listening: true };
+  const checks = [
+    {
+      id: 'ipv4_apn',
+      title: 'منع تسرب IPv6 DNS (IPv4-Only APN)',
+      ok: !!wifiSec?.apnIpv4Only,
+      detail: wifiSec?.apnIpv4Only ? 'مفعل — الجوالات لا تتجاوز DNS الخاص بك' : 'IPv6 مفعل بالراوتر — قد يمنع فتح http://shbakh و http://my.shbakh على الجوالات'
+    },
+    {
+      id: 'dhcp_dns',
+      title: 'توجيه DNS الراوتر إلى SHBAKH',
+      ok: !!wifiSec?.dhcp?.routerDnsPointedToApp,
+      detail: wifiSec?.dhcp?.routerDnsPointedToApp ? `DHCP يوزّع ${localIp} بنجاح` : `DHCP يوزّع حالياً ${wifiSec?.dhcp?.primaryDns || '192.168.8.1'}`
+    },
+    {
+      id: 'port80',
+      title: 'خادم الدومينات (المنفذ 80)',
+      ok: !!pStat.port80Listening,
+      detail: pStat.port80Listening ? 'شغّال — يفتح http://shbakh و http://my.shbakh بدون أرقام' : 'المنفذ 80 غير مفتوح'
+    },
+    {
+      id: 'dns53',
+      title: 'خادم DNS وحجب الإعلانات (المنفذ 53)',
+      ok: !!dnsSinkhole?.running,
+      detail: dnsSinkhole?.running ? `شغّال على ${localIp}:53` : 'متوقف'
+    },
+    {
+      id: 'fw_hosts',
+      title: 'جدار حماية ويندوز وملف hosts',
+      ok: !!(pcHealth.portalFirewallOpen && pcHealth.portalHostsOk),
+      detail: (pcHealth.portalFirewallOpen && pcHealth.portalHostsOk) ? 'مفتوح ومسجّل بالكامل لـ shbakh و my.shbakh' : 'يحتاج ضغطة واحدة على زر إصلاح وتفعيل النطاقات'
+    },
+    {
+      id: 'nat_gaming',
+      title: 'حماية Open NAT للألعاب',
+      ok: !!(wifiSec?.security?.coneNat && wifiSec?.security?.upnpEnabled && !wifiSec?.security?.sipAlgEnabled),
+      detail: `Cone NAT: ${wifiSec?.security?.coneNat ? 'ON' : 'OFF'} • UPnP: ${wifiSec?.security?.upnpEnabled ? 'ON' : 'OFF'} • SIP ALG: ${wifiSec?.security?.sipAlgEnabled ? 'ON' : 'OFF'}`
+    }
+  ];
+  const passed = checks.filter((c) => c.ok).length;
+  const score = Math.round((passed / checks.length) * 100);
+  return {
+    score,
+    passed,
+    total: checks.length,
+    wanIp: tel?.device?.wanIp || 'غير متاح',
+    wanIpv6: tel?.device?.wanIpv6 || 'لا يوجد (آمن)',
+    checks,
+    checkedAt: Date.now()
+  };
+}
+
 module.exports = {
   DUALMESH_PROFILES,
   TowerLockEngine,
@@ -466,5 +606,8 @@ module.exports = {
   runPulseBufferbloatTest,
   scanForSecondaryRouters,
   applyDualMeshProfile,
-  getPingGuardSnapshot
+  getPingGuardSnapshot,
+  runGameServerRadar,
+  scanNetworkIntruders,
+  runLeakShieldCheck
 };

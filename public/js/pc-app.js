@@ -3444,5 +3444,247 @@
     finally { btn.disabled = false; btn.textContent = 'إنشاء ونسخ التقرير الفني الآن'; }
   });
 
+  // ==================== SHBAKH APEX v8.5: SMARTHELP™ ENCYCLOPEDIA + GAMEROUTE + INTRUDER + LEAKSHIELD ====================
+  const FEATURE_HELP_GUIDE = [
+    {
+      id: 'pulse',
+      title: 'نبض شَبَكة — SHBAKH PulseEngine™ (الضبط الذكي + Bufferbloat)',
+      safety: 'آمن 100% — بدون قطع للنت',
+      what: 'يقيس بنقك الحقيقي (قبل ← بعد) على الراوتر ومقسم STC وألعاب الخليج وأوروبا، ويختبر أسرع خادم DNS خارجي، ويزيل قيود ويندوز (64KB AFD وخنق الألعاب)، ويفحص Bufferbloat (كم يرتفع بنقك أثناء التحميل) ويعطيك درجة من S+ إلى D.',
+      when: 'استخدمه قبل بدء اللعب أو عند الشعور بارتفاع البنق أو بطء التصفح.'
+    },
+    {
+      id: 'dualmesh',
+      title: 'درع الراوترين — DualMesh Shield™',
+      safety: 'يحدّث الواي فاي 2-3 ثوانٍ (لا يقطع 5G ولا سلك الكمبيوتر)',
+      what: 'يضبط قنوات وعرض نطاق الواي فاي على الراوتر الأساسي (MaxRange لاختراق الجدران على قناة 1/20MHz و 36/80MHz، أو TurboWiFi 6 للألعاب) ويعطيك القنوات المقابلة للراوتر الثاني المقوي حتى لا يتداخل الراوتران، كما يكشف إن كان سلك المقوي 100Mbps فقط.',
+      when: 'استخدمه عند ضعف إشارة الواي فاي في الغرف البعيدة أو تقطع الجوالات بين الراوترين.'
+    },
+    {
+      id: 'towerlock',
+      title: 'قنّاص الأبراج — TowerLock AI™ (موجّه موضع الراوتر)',
+      safety: 'آمن 100% — قراءة حية بدون قطع',
+      what: 'يعرض جودة إشارة 5G/4G (SINR و RSRP) لحظة بلحظة مع رسم بياني وفرق التحسن (+dB) وأعلى ذروة مسجلة، ويرصد أي تغيّر مفاجئ في البرج (PCI Drift) أو هبوط من 5G إلى 4G.',
+      when: 'افتحه أثناء تحريك أو تدوير الراوتر قرب النافذة لإيجاد أقوى نقطة لإشارة 5G.'
+    },
+    {
+      id: 'gameroute',
+      title: 'مسار الألعاب — GameRoute Optimizer™',
+      safety: 'آمن 100% — قياس فقط بدون قطع',
+      what: 'يفحص زمن الاستجابة (Ping) والتذبذب (Jitter) لـ 7 سيرفرات ألعاب حقيقية (Valorant/Fortnite/COD البحرين، Steam دبي، PUBG الإمارات، STC الرياض، Discord، فرانكفورت، لندن) ويخبرك بأفضل منطقة تختارها داخل لعبتك الآن.',
+      when: 'قبل دخول قيم رانكد أو عند اختيار سيرفر اللعبة.'
+    },
+    {
+      id: 'pingguard',
+      title: 'حارس البنق — PingGuard Live™ + PingWatchdog',
+      safety: 'آمن 100% — مراقبة فورية',
+      what: 'يراقب البنق في الخلفية كل 18 ثانية، ويسجّل أي ارتفاع مفاجئ في البنق مع اسم الجهاز الساحب للسرعة (على الراوتر الأساسي أو المقوي) ويتيح لك إيقافه أو تفعيل وضع الألعاب بضغطة زر.',
+      when: 'فوراً عندما يرتفع البنق فجأة أثناء اللعب لتعرف من يسحب السرعة بالبيت.'
+    },
+    {
+      id: 'intruder',
+      title: 'كاشف المتطفلين — NetGuard Intruder Alert™',
+      safety: 'آمن 100% — فحص فوري',
+      what: 'يفحص جميع الأجهزة المتصلة بالراوتر الأساسي والمقوي ويفرز الأجهزة الجديدة أو غير المعتمدة، مع زر مباشر لاعتماد الجهاز كموثوق أو حظره فوراً من نواة الراوتر.',
+      when: 'دورياً للتأكد من عدم وجود أجهزة غريبة متصلة بشبكتك.'
+    },
+    {
+      id: 'leakshield',
+      title: 'درع التسرب والدومينات — LeakShield™',
+      safety: 'آمن 100% — فحص 6 نقاط',
+      what: 'يفحص هل IPv6 يسرّب DNS الجوالات، وهل DHCP الراوتر والمنفذ 80 وجدار الحماية وملف hosts جاهزة لفتح http://shbakh و http://shbakh/download و http://my.shbakh، بالإضافة لحالة Open NAT.',
+      when: 'إذا لم يفتح http://shbakh أو http://my.shbakh على جوالك لتعرف السبب الدقيق فوراً.'
+    },
+    {
+      id: 'routercore',
+      title: 'تعدد الراوترات — RouterCore™ (9 عائلات مدعومة)',
+      safety: 'آمن 100% — كشف تلقائي',
+      what: 'يكشف نوع راوترك تلقائياً ويعرض جدول جميع الراوترات المدعومة ومستوى الدعم لكل منها (كامل / متوسط / قليل) بالإضافة للراوترات القادمة.',
+      when: 'عند تغيير الراوتر أو ربط راوتر جديد (Huawei، Brovi H155، MikroTik، OpenWrt، ZTE، Nokia، TP-Link...).'
+    },
+    {
+      id: 'reportcard',
+      title: 'التقرير الفني الحي — SHBAKH ReportCard™',
+      safety: 'آمن 100% — توليد نص للنسخ',
+      what: 'يجمع موديل الراوتر، رقم البرج eNB/PCI، إشارة 5G/4G، البنق الحي، DNS، وحالة المقوي في تقرير جاهز للنسخ والإرسال للدعم الفني لشركة الاتصالات.',
+      when: 'عند رفع بلاغ لشركة الاتصالات أو لحفظ مقارنة قبل وبعد تعديل مكان الراوتر.'
+    },
+    {
+      id: 'domains_guide',
+      title: 'دومينات الشبكة المحلية (http://shbakh • /download • my.shbakh)',
+      safety: 'تعمل على الشبكة المحلية بدون أرقام IP',
+      what: '• http://shbakh : الدومين الرئيسي للإدارة (محمي برمز PIN أو كلمة مرور، يفتح لوحة الجوال تلقائياً من الجوال).\n• http://shbakh/download : تحميل مباشر لتطبيق الأندرويد (.APK).\n• http://shbakh/get : صفحة التوجيه والتثبيت السريعة.\n• http://my.shbakh : بوابة العائلة الشخصية بدون رمز إداري.',
+      when: 'افتحها من أي جوال أو كمبيوتر متصل بشبكة البيت طالما تطبيق الكمبيوتر شغّال.'
+    },
+    {
+      id: 'emergency_guide',
+      title: 'زر الطوارئ الآمن (استعادة بدون فورمات)',
+      safety: 'آمن — لا يمسح اسم ولا كلمة مرور الواي فاي',
+      what: 'يلغي جميع قواعد الحظر (IP / URL / MAC)، يفك تجميد الشبكة، ويعيد DNS الراوتر وملف hosts لحالتها الصافية فوراً إذا حدث أي تعارض.',
+      when: 'إذا توقف موقع مهم أو أردت إعادة كل شيء للوضع الافتراضي السريع بدون فرمتة الراوتر.'
+    },
+    {
+      id: 'nat_guide',
+      title: 'إعدادات الألعاب (Cone NAT • UPnP • DMZ • SIP ALG)',
+      safety: 'آمن 100% — بدون قطع',
+      what: '• Cone NAT + UPnP: تفتح NAT للألعاب الأونلاين (NAT Type Open/Moderate) وتمنع مشاكل دخول اللوبي.\n• DMZ: يوجّه المنافذ مباشرة لجهاز اللعب.\n• إيقاف SIP ALG: يمنع تقطع الصوت والمكالمات والبنق في الألعاب.',
+      when: 'يتم ضبطها تلقائياً عند الضغط على الضبط الذكي أو من صفحة الواي فاي والأمان.'
+    }
+  ];
+
+  function openSmartHelpModal(focusId = null) {
+    const items = focusId ? FEATURE_HELP_GUIDE.filter((x) => x.id === focusId) : FEATURE_HELP_GUIDE;
+    const renderCards = (list) => list.map((it) => `
+      <div class="row-item" style="flex-direction:column; align-items:stretch; gap:5px; padding:11px">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px">
+          <strong style="font-size:13px">${escapeHtml(it.title)}</strong>
+          <span class="tag ${it.safety.includes('100%') ? 'tag-success' : 'tag-accent'}">${escapeHtml(it.safety)}</span>
+        </div>
+        <div style="font-size:12px; line-height:1.6; white-space:pre-line">${escapeHtml(it.what)}</div>
+        <div class="card-sub"><b>متى أستخدمها:</b> ${escapeHtml(it.when)}</div>
+      </div>`).join('');
+
+    const searchBar = focusId
+      ? `<button class="btn btn-sm" id="help-show-all">عرض دليل جميع المميزات والأزرار (${FEATURE_HELP_GUIDE.length})</button>`
+      : `<input type="text" id="help-search-in" class="input" placeholder="ابحث عن أي ميزة أو زر (مثال: بنق، واي فاي، NAT، shbakh، طوارئ)..." />`;
+
+    openModal(focusId ? 'شرح الميزة' : 'دليل شرح جميع مميزات وأزرار SHBAKH Apex v8.5', `
+      <div style="display:flex; flex-direction:column; gap:8px">
+        ${searchBar}
+        <div id="help-cards-host" style="display:flex; flex-direction:column; gap:8px">${renderCards(items)}</div>
+      </div>
+    `, (b) => {
+      b.querySelector('#help-show-all')?.addEventListener('click', () => openSmartHelpModal(null));
+      b.querySelector('#help-search-in')?.addEventListener('input', (ev) => {
+        const q = ev.target.value.trim().toLowerCase();
+        const filtered = !q ? FEATURE_HELP_GUIDE : FEATURE_HELP_GUIDE.filter((x) =>
+          (x.title + ' ' + x.what + ' ' + x.when).toLowerCase().includes(q)
+        );
+        b.querySelector('#help-cards-host').innerHTML = renderCards(filtered.length ? filtered : [{
+          title: 'لا توجد نتائج مطابقة', safety: 'بحث', what: 'جرّب كلمة أخرى مثل: بنق، راوترين، طوارئ، ألعاب، shbakh.', when: ''
+        }]);
+      });
+    });
+  }
+
+  document.getElementById('btn-smart-help')?.addEventListener('click', () => openSmartHelpModal(null));
+  document.getElementById('btn-apex-help-all')?.addEventListener('click', () => openSmartHelpModal(null));
+  document.querySelectorAll('[data-help]').forEach((btn) => {
+    btn.addEventListener('click', () => openSmartHelpModal(btn.dataset.help));
+  });
+
+  document.getElementById('btn-apex-gameroute')?.addEventListener('click', async (ev) => {
+    const btn = ev.currentTarget;
+    btn.disabled = true;
+    btn.textContent = 'جاري فحص 7 سيرفرات ألعاب...';
+    notify('GameRoute™ يقيس البنق الحقيقي لسيرفرات الشرق الأوسط وأوروبا...', 'info');
+    try {
+      const r = await api.getGamesPing();
+      const g = r.games || {};
+      const rows = (g.rows || []).map((x, idx) => `
+        <div class="row-item" style="font-size:12px">
+          <div>
+            <strong>${idx === 0 && x.ok ? '★ ' : ''}${escapeHtml(x.game)}</strong>
+            <div class="card-sub">${escapeHtml(x.region)}</div>
+          </div>
+          <div style="text-align:left">
+            <strong class="mono">${x.ok ? `${x.avgMs} ms` : 'غير متاح'}</strong>
+            <div class="card-sub mono">${x.ok ? `jitter ${x.jitterMs}ms • ${escapeHtml(x.grade)}` : ''}</div>
+          </div>
+        </div>`).join('');
+      openModal('مسار الألعاب — GameRoute Optimizer™', `
+        <div style="display:flex; flex-direction:column; gap:8px">
+          <div class="banner banner-ok">${escapeHtml(g.recommendation || '')}</div>
+          <div class="row-list">${rows}</div>
+        </div>
+      `);
+    } catch (e) { notify(e.message, 'error'); }
+    finally { btn.disabled = false; btn.textContent = 'فحص سيرفرات الألعاب الآن'; }
+  });
+
+  document.getElementById('btn-apex-intruder')?.addEventListener('click', async (ev) => {
+    const btn = ev.currentTarget;
+    btn.disabled = true;
+    btn.textContent = 'جاري فحص الشبكة...';
+    const showIntruderModal = (sc) => {
+      const renderDevRow = (d, isUnk) => `
+        <div class="row-item" style="font-size:12px">
+          <div>
+            <strong>${escapeHtml(d.name)}</strong>
+            <div class="card-sub mono">${escapeHtml(d.ip)} • ${escapeHtml(d.mac)} • ${escapeHtml(d.connectionBadge)}</div>
+          </div>
+          <div style="display:flex; gap:5px">
+            ${isUnk ? `<button class="btn btn-primary btn-sm" data-tr-mac="${escapeHtml(d.mac)}" data-tr-nm="${escapeHtml(d.name)}">اعتماد</button>` : '<span class="tag tag-success">موثوق</span>'}
+            <button class="btn btn-sm ${d.blocked ? 'btn-primary' : 'btn-danger'}" data-in-blk="${escapeHtml(d.mac)}" data-in-nm="${escapeHtml(d.name)}" data-in-st="${d.blocked ? '0' : '1'}">${d.blocked ? 'فك' : 'حظر'}</button>
+          </div>
+        </div>`;
+      const unkHtml = (sc.unknowns || []).map((d) => renderDevRow(d, true)).join('');
+      const trHtml = (sc.trusted || []).map((d) => renderDevRow(d, false)).join('');
+      openModal('كاشف المتطفلين — NetGuard Intruder Alert™', `
+        <div style="display:flex; flex-direction:column; gap:8px">
+          <div class="banner ${sc.unknownCount === 0 ? 'banner-ok' : 'banner-warn'}">${escapeHtml(sc.verdict || '')}</div>
+          ${sc.unknownCount > 0 ? `<div class="card-sub" style="font-weight:700">أجهزة جديدة / غير معتمدة (${sc.unknownCount}):</div><div class="row-list">${unkHtml}</div>` : ''}
+          <div class="card-sub" style="font-weight:700">الأجهزة الموثوقة النشطة (${sc.trustedCount}):</div>
+          <div class="row-list">${trHtml || '<div class="card-sub">لا توجد أجهزة</div>'}</div>
+        </div>
+      `, (b) => {
+        b.querySelectorAll('[data-tr-mac]').forEach((el) => {
+          el.onclick = async () => {
+            el.disabled = true;
+            try {
+              const r2 = await api.trustIntruder({ mac: el.dataset.trMac, name: el.dataset.trNm, trusted: true });
+              notify('تم اعتماد الجهاز كجهاز موثوق', 'success');
+              showIntruderModal(r2.scan);
+            } catch (e) { notify(e.message, 'error'); el.disabled = false; }
+          };
+        });
+        b.querySelectorAll('[data-in-blk]').forEach((el) => {
+          el.onclick = async () => {
+            el.disabled = true;
+            try {
+              await api.setDeviceBlock({ mac: el.dataset.inBlk, hostname: el.dataset.inNm, blocked: el.dataset.inSt === '1' });
+              const r2 = await api.getIntruderScan();
+              notify('تم تحديث حالة حظر الجهاز في الراوتر', 'success');
+              showIntruderModal(r2.scan);
+            } catch (e) { notify(e.message, 'error'); el.disabled = false; }
+          };
+        });
+      });
+    };
+    try {
+      const r = await api.getIntruderScan();
+      showIntruderModal(r.scan);
+    } catch (e) { notify(e.message, 'error'); }
+    finally { btn.disabled = false; btn.textContent = 'فحص الأجهزة الغريبة الآن'; }
+  });
+
+  document.getElementById('btn-apex-leak')?.addEventListener('click', async (ev) => {
+    const btn = ev.currentTarget;
+    btn.disabled = true;
+    btn.textContent = 'جاري الفحص...';
+    try {
+      const r = await api.getLeakCheck();
+      const l = r.leak || {};
+      const rows = (l.checks || []).map((c) => `
+        <div class="row-item" style="flex-direction:column; align-items:stretch; gap:3px">
+          <div style="display:flex; justify-content:space-between; align-items:center">
+            <strong style="font-size:12.5px">${escapeHtml(c.title)}</strong>
+            <span class="tag ${c.ok ? 'tag-success' : 'tag-warning'}">${c.ok ? 'سليم' : 'يحتاج إصلاح'}</span>
+          </div>
+          <div class="card-sub">${escapeHtml(c.detail)}</div>
+        </div>`).join('');
+      openModal(`درع التسرب والدومينات — LeakShield™ (${l.score ?? 0}%)`, `
+        <div style="display:flex; flex-direction:column; gap:8px">
+          <div class="row-item" style="font-size:12px"><span>IP الخارجي (WAN)</span><strong class="mono">${escapeHtml(l.wanIp || '--')}</strong></div>
+          <div class="row-list">${rows}</div>
+          ${(l.score || 0) < 100 ? `<button class="btn btn-primary btn-sm" id="leak-fix-now">إصلاح وتفعيل http://shbakh و http://my.shbakh ومنع تسرب IPv6 الآن</button>` : `<div class="banner banner-ok">جميع نقاط الأمان والدومينات سليمة 100%!</div>`}
+        </div>
+      `, (b) => {
+        b.querySelector('#leak-fix-now')?.addEventListener('click', () => { closeModal(); runPortalDomainFix(); });
+      });
+    } catch (e) { notify(e.message, 'error'); }
+    finally { btn.disabled = false; btn.textContent = 'فحص التسرب والدومينات'; }
+  });
+
   init();
 })();

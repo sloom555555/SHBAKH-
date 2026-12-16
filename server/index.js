@@ -23,11 +23,16 @@ const {
   runPulseBufferbloatTest,
   scanForSecondaryRouters,
   applyDualMeshProfile,
-  getPingGuardSnapshot
+  getPingGuardSnapshot,
+  runGameServerRadar,
+  scanNetworkIntruders,
+  runLeakShieldCheck
 } = require('./shbakhTech');
 const {
   MikroTikClient,
   OpenWrtClient,
+  NokiaFastMileClient,
+  HuaweiHarmonyClient,
   Zte5gClient,
   detectRouterFamily,
   getRouterCatalogPayload
@@ -658,7 +663,7 @@ const server = http.createServer(async (req, res) => {
       return sendJson(res, 200, {
         ok: true,
         serverInfo: {
-          version: '8.0',
+          version: '8.5',
           localIp,
           pcHealth,
           port: activePort,
@@ -1489,6 +1494,40 @@ const server = http.createServer(async (req, res) => {
       return sendJson(res, 200, { ok: true, watchdog: summary });
     }
 
+    if (pathname === '/api/apex/games-ping' && req.method === 'GET') {
+      const games = await runGameServerRadar();
+      return sendJson(res, 200, { ok: true, games });
+    }
+
+    if (pathname === '/api/apex/intruder-scan' && req.method === 'GET') {
+      const scan = await scanNetworkIntruders(huawei, store);
+      return sendJson(res, 200, { ok: true, scan });
+    }
+
+    if (pathname === '/api/apex/intruder-trust' && req.method === 'POST') {
+      const body = await readJsonBody(req);
+      const mac = String(body.mac || '').trim().toUpperCase();
+      if (!mac) return sendJson(res, 400, { ok: false, error: 'عنوان MAC مطلوب' });
+      if (!store.data.deviceMeta[mac]) store.data.deviceMeta[mac] = {};
+      store.data.deviceMeta[mac].trusted = body.trusted !== false;
+      if (body.name && !store.data.deviceMeta[mac].nickname) store.data.deviceMeta[mac].nickname = String(body.name).slice(0, 32);
+      if (body.trusted !== false && !store.data.knownMacs.includes(mac)) store.data.knownMacs.push(mac);
+      store.save();
+      const scan = await scanNetworkIntruders(huawei, store);
+      return sendJson(res, 200, { ok: true, scan });
+    }
+
+    if (pathname === '/api/apex/leak-check' && req.method === 'GET') {
+      const leak = await runLeakShieldCheck({
+        huawei,
+        dnsSinkhole,
+        checkPcNetworkHealth,
+        getPortalStatus,
+        localIp: getLocalLanIp()
+      });
+      return sendJson(res, 200, { ok: true, leak });
+    }
+
     // ==================== SHBAKH ROUTERCORE™ MULTI-ROUTER & REPORTCARD™ ====================
     if (pathname === '/api/routers/catalog' && req.method === 'GET') {
       if (!lastDetectedRouter) {
@@ -1513,7 +1552,7 @@ const server = http.createServer(async (req, res) => {
 
     if (pathname === '/api/routers/driver' && req.method === 'POST') {
       const body = await readJsonBody(req);
-      const allowed = ['auto', 'huawei_hilink', 'brovi_zowee', 'mikrotik_ros7', 'openwrt_glinet', 'zte_5g', 'tplink', 'universal'];
+      const allowed = ['auto', 'huawei_hilink', 'brovi_zowee', 'mikrotik_ros7', 'openwrt_glinet', 'huawei_harmony_ax', 'nokia_fastmile', 'zte_5g', 'tplink', 'universal'];
       if (body.driver && allowed.includes(body.driver)) store.data.router.driver = body.driver;
       if (body.host) store.data.router.host = body.host;
       if (body.username) store.data.router.username = body.username;
@@ -1934,7 +1973,7 @@ async function startServer(customPort) {
     server.listen(activePort, '0.0.0.0', () => {
       const localIp = getLocalLanIp();
       console.log('====================================================');
-      console.log('  SHBAKH Apex v8.0 Control Engine Running');
+      console.log('  SHBAKH Apex v8.5 Control Engine Running');
       console.log(`  Main Admin    : http://shbakh  (PIN Protected | Local: http://127.0.0.1:${activePort})`);
       console.log(`  Android APK   : http://shbakh/download  (Install Hub: http://shbakh/get)`);
       console.log(`  Member Portal : http://my.shbakh  (or http://${localIp}:${activePort}/me)`);

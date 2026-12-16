@@ -115,7 +115,11 @@
               <span data-icon="globe" data-size="14"></span>
               <span class="mono selectable" id="top-wan-ip">---.---.---.---</span>
             </div>
-            <button class="btn btn-primary btn-sm" id="btn-top-boost" title="تسريع التحميل والألعاب وتفعيل سلك الإيثرنت بأعلى أولوية">
+            <button class="btn btn-sm" id="btn-smart-help" title="دليل الشرح الكامل لكل ميزة وزر في التطبيق — اضغط لقراءة وظيفة كل زر وهل يقطع النت أم لا">
+              <span data-icon="search" data-size="14"></span>
+              <span>دليل الشرح</span>
+            </button>
+            <button class="btn btn-primary btn-sm" id="btn-top-boost" title="ضبط ذكي حقيقي بالقياس (قبل وبعد): يختار أسرع DNS ويضبط Open NAT وويندوز بدون قطع الاتصال">
               <span data-icon="gamepad" data-size="14"></span>
               <span>تسريع النت والألعاب</span>
             </button>
@@ -330,87 +334,147 @@
               </div>
             </div>
 
-            <!-- SHBAKH APEX v7.0 SIGNATURE TECHNOLOGIES DECK -->
+            <!-- SHBAKH APEX v8.5 SIGNATURE TECHNOLOGIES DECK -->
             <div class="card" style="border-color: rgba(59, 130, 246, 0.35)">
               <div class="card-head">
                 <div>
                   <div class="card-title">
                     <span data-icon="zap" data-size="17"></span>
-                    <span>مختبر تقنيات شَبَكة الخاصة — SHBAKH Apex v7.0</span>
+                    <span>مختبر تقنيات شَبَكة الخاصة — SHBAKH Apex v8.5</span>
                   </div>
-                  <div class="card-sub">محركات حقيقية لقياس البنق تحت الضغط، تقوية إشارة الراوترين بدون تداخل، قنص أفضل موضع للبرج، وكشف ساحب السرعة لحظياً</div>
+                  <div class="card-sub">كل ميزة هنا مربوطة بمحرك قياس حقيقي — اضغط علامة (?) بجانب أي ميزة لقراءة شرحها وهل تقطع النت أم لا</div>
                 </div>
-                <span class="tag tag-accent mono">APEX v8.0</span>
+                <div style="display:flex; gap:6px; align-items:center">
+                  <button class="btn btn-sm" id="btn-apex-help-all">شرح جميع المميزات (?)</button>
+                  <span class="tag tag-accent mono">APEX v8.5</span>
+                </div>
               </div>
 
-              <div class="grid-2" style="gap:10px">
+              <div class="grid-3" style="gap:10px">
                 <!-- 1. SHBAKH PulseEngine™ -->
-                <div class="row-item" style="flex-direction:column; align-items:stretch; gap:8px; padding:12px">
-                  <div style="display:flex; justify-content:space-between; align-items:center">
-                    <strong style="font-size:13px">محرّك «نبض شَبَكة» — PulseEngine™</strong>
-                    <span class="tag tag-success mono" id="apex-pulse-grade">جاهز</span>
+                <div class="row-item" style="flex-direction:column; align-items:stretch; gap:7px; padding:12px">
+                  <div style="display:flex; justify-content:space-between; align-items:center; gap:6px">
+                    <strong style="font-size:12.5px">نبض شَبَكة — PulseEngine™</strong>
+                    <div style="display:flex; gap:4px; align-items:center">
+                      <span class="tag tag-success mono" id="apex-pulse-grade">آمن</span>
+                      <button class="btn btn-sm" data-help="pulse" title="شرح هذه الميزة" style="padding:2px 7px">?</button>
+                    </div>
                   </div>
-                  <div class="card-sub">فحص Bufferbloat الحقيقي (بنق الخمول مقابل الضغط) + تقييم خط الألعاب (S+ إلى D)</div>
-                  <div style="display:flex; gap:6px; flex-wrap:wrap">
-                    <button class="btn btn-primary btn-sm" id="btn-apex-pulse" style="flex:1">فحص ضغط البنق (Bufferbloat)</button>
-                    <button class="btn btn-sm" id="btn-apex-smart" style="flex:1">الضبط الذكي الكامل</button>
+                  <div class="card-sub">يقيس البنق تحت الضغط (Bufferbloat) ويضبط أسرع DNS وإعدادات الألعاب بدون قطع النت</div>
+                  <div style="display:flex; gap:6px">
+                    <button class="btn btn-primary btn-sm" id="btn-apex-pulse" style="flex:1" title="يختبر بنق الخمول مقابل الضغط لمدة 3.5 ثانية ويعطيك درجة ثبات الخط من S+ إلى D">فحص Bufferbloat</button>
+                    <button class="btn btn-sm" id="btn-apex-smart" style="flex:1" title="الضبط الذكي الكامل بالقياس الفعلي قبل وبعد بدون قطع للاتصال">الضبط الذكي</button>
                   </div>
                 </div>
 
                 <!-- 2. DualMesh Shield™ -->
-                <div class="row-item" style="flex-direction:column; align-items:stretch; gap:8px; padding:12px">
-                  <div style="display:flex; justify-content:space-between; align-items:center">
-                    <strong style="font-size:13px">درع النطاق المزدوج — DualMesh Shield™</strong>
-                    <span class="tag tag-accent">الراوترين</span>
+                <div class="row-item" style="flex-direction:column; align-items:stretch; gap:7px; padding:12px">
+                  <div style="display:flex; justify-content:space-between; align-items:center; gap:6px">
+                    <strong style="font-size:12.5px">درع الراوترين — DualMesh™</strong>
+                    <div style="display:flex; gap:4px; align-items:center">
+                      <span class="tag tag-accent">الواي فاي</span>
+                      <button class="btn btn-sm" data-help="dualmesh" title="شرح هذه الميزة" style="padding:2px 7px">?</button>
+                    </div>
                   </div>
-                  <div class="card-sub">تقوية إشارة الواي فاي وتقليل تداخل القنوات بين الراوتر الأساسي والمقوي (بدون قطع 5G أو سلك PC)</div>
-                  <div style="display:flex; gap:6px; flex-wrap:wrap">
-                    <button class="btn btn-primary btn-sm" id="btn-apex-dualmesh" style="flex:1">ضبط إشارة الراوترين</button>
-                    <button class="btn btn-sm" id="btn-apex-scan-ext" style="flex:1">مسح المقوي بالشبكة</button>
+                  <div class="card-sub">يقوّي إشارة الواي فاي ويمنع تعارض القنوات بين الراوتر الأساسي والمقوي (تحديث واي فاي 2 ثانية)</div>
+                  <div style="display:flex; gap:6px">
+                    <button class="btn btn-primary btn-sm" id="btn-apex-dualmesh" style="flex:1" title="يفتح أوضاع MaxRange و TurboWiFi 6 لتقوية إشارة الراوترين">ضبط الإشارة</button>
+                    <button class="btn btn-sm" id="btn-apex-scan-ext" style="flex:1" title="يمسح الشبكة المحلية لاكتشاف الراوتر المقوي وفحص سرعة السلك">مسح المقوي</button>
                   </div>
                 </div>
 
                 <!-- 3. TowerLock AI™ -->
-                <div class="row-item" style="flex-direction:column; align-items:stretch; gap:8px; padding:12px">
-                  <div style="display:flex; justify-content:space-between; align-items:center">
-                    <strong style="font-size:13px">قنّاص الأبراج — TowerLock AI™</strong>
-                    <span class="tag tag-neutral mono" id="apex-tl-badge">5G Live</span>
+                <div class="row-item" style="flex-direction:column; align-items:stretch; gap:7px; padding:12px">
+                  <div style="display:flex; justify-content:space-between; align-items:center; gap:6px">
+                    <strong style="font-size:12.5px">قنّاص الأبراج — TowerLock™</strong>
+                    <div style="display:flex; gap:4px; align-items:center">
+                      <span class="tag tag-neutral mono" id="apex-tl-badge">5G Live</span>
+                      <button class="btn btn-sm" data-help="towerlock" title="شرح هذه الميزة" style="padding:2px 7px">?</button>
+                    </div>
                   </div>
-                  <div class="card-sub">موجّه موضع الراوتر الحي (+dB فوري) + سجل تبدّل الأبراج والـ PCI بالزمن الحقيقي</div>
-                  <button class="btn btn-sm" id="btn-apex-towerlock" style="width:100%">فتح رادار وموجّه موضع الراوتر</button>
+                  <div class="card-sub">موجّه حي لموضع الراوتر (+dB فوري) مع رسم بياني ورصد تبدّل الأبراج بدون قطع</div>
+                  <button class="btn btn-sm" id="btn-apex-towerlock" style="width:100%" title="افتحه أثناء تحريك الراوتر لمعرفة أقوى زاوية لإشارة 5G لحظياً">فتح موجّه موضع الراوتر</button>
                 </div>
 
-                <!-- 4. PingGuard Live™ -->
-                <div class="row-item" style="flex-direction:column; align-items:stretch; gap:8px; padding:12px">
-                  <div style="display:flex; justify-content:space-between; align-items:center">
-                    <strong style="font-size:13px">درع طيف البنق — PingGuard Live™</strong>
-                    <span class="tag tag-warning">كاشف اللاق</span>
+                <!-- 4. GameRoute Optimizer™ (NEW v8.5) -->
+                <div class="row-item" style="flex-direction:column; align-items:stretch; gap:7px; padding:12px">
+                  <div style="display:flex; justify-content:space-between; align-items:center; gap:6px">
+                    <strong style="font-size:12.5px">مسار الألعاب — GameRoute™</strong>
+                    <div style="display:flex; gap:4px; align-items:center">
+                      <span class="tag tag-success">جديد</span>
+                      <button class="btn btn-sm" data-help="gameroute" title="شرح هذه الميزة" style="padding:2px 7px">?</button>
+                    </div>
                   </div>
-                  <div class="card-sub">يكشف لحظياً أي جهاز على الراوتر الأساسي أو المقوي يسبب اللاق مع تهدئة فورية</div>
-                  <button class="btn btn-sm" id="btn-apex-pingguard" style="width:100%">كشف مسبب اللاق والبنق الآن</button>
+                  <div class="card-sub">يقيس بنق Valorant و Fortnite و COD و Steam و PUBG ويحدد لك أفضل سيرفر تلعب عليه الآن</div>
+                  <button class="btn btn-primary btn-sm" id="btn-apex-gameroute" style="width:100%" title="يفحص 7 سيرفرات ألعاب بالشرق الأوسط وأوروبا ويوصيك بأقل بنق">فحص سيرفرات الألعاب الآن</button>
                 </div>
 
-                <!-- 5. RouterCore™ Multi-Router Matrix -->
-                <div class="row-item" style="flex-direction:column; align-items:stretch; gap:8px; padding:12px">
-                  <div style="display:flex; justify-content:space-between; align-items:center">
-                    <strong style="font-size:13px">محرك تعدد الراوترات — RouterCore™</strong>
-                    <span class="tag tag-success" id="apex-rc-badge">7 عائلات مدعومة</span>
+                <!-- 5. PingGuard Live™ -->
+                <div class="row-item" style="flex-direction:column; align-items:stretch; gap:7px; padding:12px">
+                  <div style="display:flex; justify-content:space-between; align-items:center; gap:6px">
+                    <strong style="font-size:12.5px">حارس البنق — PingGuard™</strong>
+                    <div style="display:flex; gap:4px; align-items:center">
+                      <span class="tag tag-warning">كاشف اللاق</span>
+                      <button class="btn btn-sm" data-help="pingguard" title="شرح هذه الميزة" style="padding:2px 7px">?</button>
+                    </div>
                   </div>
-                  <div class="card-sub">يدعم Huawei و Brovi/Zowee و MikroTik v7 و OpenWrt و ZTE 5G و TP-Link والوضع الشامل مع كشف تلقائي ومستوى الدعم لكل راوتر</div>
-                  <div style="display:flex; gap:6px; flex-wrap:wrap">
-                    <button class="btn btn-primary btn-sm" id="btn-apex-routers" style="flex:1">قائمة الراوترات المدعومة والقادمة</button>
-                    <button class="btn btn-sm" id="btn-apex-detect-rtr" style="flex:1">كشف راوتري تلقائياً</button>
+                  <div class="card-sub">يرصد ارتفاعات البنق في الخلفية ويكشف الجهاز الساحب للسرعة على الراوترين لإيقافه فوراً</div>
+                  <button class="btn btn-sm" id="btn-apex-pingguard" style="width:100%" title="يعرض أكثر الأجهزة سحباً للإنترنت وسجل ارتفاعات البنق">كشف مسبب اللاق والبنق</button>
+                </div>
+
+                <!-- 6. NetGuard Intruder Alert™ (NEW v8.5) -->
+                <div class="row-item" style="flex-direction:column; align-items:stretch; gap:7px; padding:12px">
+                  <div style="display:flex; justify-content:space-between; align-items:center; gap:6px">
+                    <strong style="font-size:12.5px">كاشف المتطفلين — NetGuard™</strong>
+                    <div style="display:flex; gap:4px; align-items:center">
+                      <span class="tag tag-danger">أمان</span>
+                      <button class="btn btn-sm" data-help="intruder" title="شرح هذه الميزة" style="padding:2px 7px">?</button>
+                    </div>
+                  </div>
+                  <div class="card-sub">يكشف أي جهاز جديد أو غريب متصل بالراوترين مع اعتماد كموثوق أو حظر فوري</div>
+                  <button class="btn btn-sm" id="btn-apex-intruder" style="width:100%" title="يفحص جميع الأجهزة المتصلة ويفرز الغريبة وغير المعتمدة">فحص الأجهزة الغريبة الآن</button>
+                </div>
+
+                <!-- 7. LeakShield™ (NEW v8.5) -->
+                <div class="row-item" style="flex-direction:column; align-items:stretch; gap:7px; padding:12px">
+                  <div style="display:flex; justify-content:space-between; align-items:center; gap:6px">
+                    <strong style="font-size:12.5px">درع التسرب — LeakShield™</strong>
+                    <div style="display:flex; gap:4px; align-items:center">
+                      <span class="tag tag-accent">DNS/IPv6</span>
+                      <button class="btn btn-sm" data-help="leakshield" title="شرح هذه الميزة" style="padding:2px 7px">?</button>
+                    </div>
+                  </div>
+                  <div class="card-sub">يفحص 6 نقاط أمان: تسرب IPv6، جدار الحماية، المنفذ 80، وصحة http://shbakh و my.shbakh</div>
+                  <button class="btn btn-sm" id="btn-apex-leak" style="width:100%" title="يفحص سلامة DNS و IPv6 ودومينات shbakh ويعرض النتيجة فوراً">فحص التسرب والدومينات</button>
+                </div>
+
+                <!-- 8. RouterCore™ Multi-Router Matrix -->
+                <div class="row-item" style="flex-direction:column; align-items:stretch; gap:7px; padding:12px">
+                  <div style="display:flex; justify-content:space-between; align-items:center; gap:6px">
+                    <strong style="font-size:12.5px">تعدد الراوترات — RouterCore™</strong>
+                    <div style="display:flex; gap:4px; align-items:center">
+                      <span class="tag tag-success" id="apex-rc-badge">9 عائلات</span>
+                      <button class="btn btn-sm" data-help="routercore" title="شرح هذه الميزة" style="padding:2px 7px">?</button>
+                    </div>
+                  </div>
+                  <div class="card-sub">يدعم 9 عائلات راوترات (Huawei، Brovi، MikroTik، OpenWrt، ZTE، Nokia، TP-Link...) مع كشف تلقائي</div>
+                  <div style="display:flex; gap:6px">
+                    <button class="btn btn-primary btn-sm" id="btn-apex-routers" style="flex:1" title="يعرض جدول جميع الراوترات المدعومة ومستوى دعم كل راوتر (كامل/متوسط/قليل)">الراوترات</button>
+                    <button class="btn btn-sm" id="btn-apex-detect-rtr" style="flex:1" title="يكشف نوع وموديل راوترك تلقائياً ومستوى الدعم المتاح له">كشف تلقائي</button>
                   </div>
                 </div>
 
-                <!-- 6. SHBAKH ReportCard™ -->
-                <div class="row-item" style="flex-direction:column; align-items:stretch; gap:8px; padding:12px">
-                  <div style="display:flex; justify-content:space-between; align-items:center">
-                    <strong style="font-size:13px">التقرير الفني الحي — ReportCard™</strong>
-                    <span class="tag tag-neutral">نسخ ومشاركة</span>
+                <!-- 9. SHBAKH ReportCard™ -->
+                <div class="row-item" style="flex-direction:column; align-items:stretch; gap:7px; padding:12px">
+                  <div style="display:flex; justify-content:space-between; align-items:center; gap:6px">
+                    <strong style="font-size:12.5px">التقرير الفني — ReportCard™</strong>
+                    <div style="display:flex; gap:4px; align-items:center">
+                      <span class="tag tag-neutral">نسخ</span>
+                      <button class="btn btn-sm" data-help="reportcard" title="شرح هذه الميزة" style="padding:2px 7px">?</button>
+                    </div>
                   </div>
-                  <div class="card-sub">يولّد تقريراً فنياً حقيقياً (إشارة 5G + البرج + البنق + المقوي) جاهزاً للنسخ أو الإرسال للدعم الفني</div>
-                  <button class="btn btn-sm" id="btn-apex-reportcard" style="width:100%">إنشاء ونسخ التقرير الفني الآن</button>
+                  <div class="card-sub">يولّد تقريراً فنياً حياً (البرج + 5G + البنق + المقوي) جاهزاً للنسخ أو الإرسال للدعم الفني</div>
+                  <button class="btn btn-sm" id="btn-apex-reportcard" style="width:100%" title="يجمع قراءات الراوتر والبنق الحقيقية في نص منسّق للنسخ">إنشاء ونسخ التقرير الفني</button>
                 </div>
               </div>
             </div>

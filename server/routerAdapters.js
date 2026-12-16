@@ -92,6 +92,38 @@ const SUPPORTED_ROUTERS_CATALOG = [
     summary: 'دعم متوسط متقدم: قراءة إشارة 5G/4G (RSRP/SINR/PCI/Band)، قفل الترددات عبر GoForm، عرض الأجهزة المتصلة، حالة الواي فاي، وإعادة التشغيل.'
   },
   {
+    id: 'huawei_harmony_ax',
+    brand: 'Huawei Mesh',
+    name: 'Huawei AX3 / WS5200 / Mesh 3 (HarmonyOS)',
+    models: ['AX3 Quad-Core', 'AX3 Pro', 'Mesh 3', 'Mesh 7', 'WS5200'],
+    status: 'supported',
+    level: 'medium',
+    levelAr: 'دعم متوسط',
+    coveragePct: 75,
+    protocol: 'Huawei HarmonyOS / EMUI JSON API (/api/system/*)',
+    features: {
+      rf5g: false, bandLock: false, wifiControl: true, dualMesh: true, devices: true,
+      hwFirewall: false, natGaming: false, dhcpDns: false, apnIpv4: false, schedules: false, sms: false, reboot: true
+    },
+    summary: 'دعم متوسط متقدم لراوترات هواوي Mesh و AX3: اكتشاف تلقائي، قراءة معلومات النظام والأجهزة المتصلة عبر JSON API، وخطة منع تداخل القنوات DualMesh Shield™.'
+  },
+  {
+    id: 'nokia_fastmile',
+    brand: 'Nokia',
+    name: 'Nokia FastMile 5G Gateway',
+    models: ['FastMile 5G 3.1', 'FastMile 5G 3.2', 'FastMile 5G Receiver'],
+    status: 'supported',
+    level: 'medium',
+    levelAr: 'دعم متوسط',
+    coveragePct: 70,
+    protocol: 'Nokia FastMile CGI JSON (/fastmile_radio_status_web_app.cgi)',
+    features: {
+      rf5g: true, bandLock: false, wifiControl: false, dualMesh: false, devices: true,
+      hwFirewall: false, natGaming: false, dhcpDns: false, apnIpv4: false, schedules: false, sms: false, reboot: false
+    },
+    summary: 'دعم متوسط لراوترات نوكيا 5G: قراءة إشارة 5G/4G (RSRP/SINR/PCI/Band) مباشرة عبر واجهة CGI JSON + موجّه موضع الراوتر TowerLock AI™ + كامل تقنيات الكمبيوتر.'
+  },
+  {
     id: 'tplink',
     brand: 'TP-Link',
     name: 'TP-Link 5G & Archer Wi-Fi 6 Series',
@@ -127,17 +159,6 @@ const SUPPORTED_ROUTERS_CATALOG = [
 
 const UPCOMING_ROUTERS_ROADMAP = [
   {
-    id: 'nokia_fastmile',
-    brand: 'Nokia',
-    name: 'Nokia FastMile 5G Gateway',
-    models: ['FastMile 5G 3.1', 'FastMile 5G 3.2', 'FastMile 5G Receiver'],
-    status: 'upcoming',
-    expectedLevel: 'medium',
-    expectedLevelAr: 'دعم متوسط (قريباً)',
-    eta: 'الإصدار v8.1',
-    plannedFeatures: 'قراءة إشارة 5G/4G التفصيلية، قائمة الأجهزة، إعادة التشغيل، وتوجيه موضع البرج TowerLock AI.'
-  },
-  {
     id: 'oppo_5g_cpe',
     brand: 'OPPO',
     name: 'OPPO 5G CPE Series',
@@ -145,19 +166,8 @@ const UPCOMING_ROUTERS_ROADMAP = [
     status: 'upcoming',
     expectedLevel: 'medium',
     expectedLevelAr: 'دعم متوسط (قريباً)',
-    eta: 'الإصدار v8.1',
+    eta: 'الإصدار v8.6',
     plannedFeatures: 'قراءة جودة إشارة 5G، عرض الأجهزة، إعدادات الواي فاي، وإعادة التشغيل.'
-  },
-  {
-    id: 'huawei_harmony_ax',
-    brand: 'Huawei Mesh',
-    name: 'Huawei AX3 / WS5200 / Mesh 3 (HarmonyOS)',
-    models: ['AX3 Quad-Core', 'AX3 Pro', 'Mesh 3', 'Mesh 7', 'WS5200'],
-    status: 'upcoming',
-    expectedLevel: 'medium',
-    expectedLevelAr: 'دعم متوسط (قريباً)',
-    eta: 'الإصدار v8.2',
-    plannedFeatures: 'تزامن مباشر لقنوات DualMesh Shield™ وحظر الأجهزة مع الراوتر الأساسي عبر HarmonyOS JSON API.'
   },
   {
     id: 'asuswrt_merlin',
@@ -167,8 +177,19 @@ const UPCOMING_ROUTERS_ROADMAP = [
     status: 'upcoming',
     expectedLevel: 'full',
     expectedLevelAr: 'دعم كامل (قريباً)',
-    eta: 'الإصدار v8.3',
+    eta: 'الإصدار v9.0',
     plannedFeatures: 'تحكم Adaptive QoS للألعاب، حظر الأجهزة، قياس الشبكة، وإعادة التشغيل عبر HTTP API.'
+  },
+  {
+    id: 'ubiquiti_unifi',
+    brand: 'Ubiquiti',
+    name: 'Ubiquiti UniFi Dream Machine / Gateway',
+    models: ['UDM Pro', 'UDM SE', 'UCG Ultra', 'UniFi Express'],
+    status: 'upcoming',
+    expectedLevel: 'full',
+    expectedLevelAr: 'دعم كامل (قريباً)',
+    eta: 'الإصدار v9.0',
+    plannedFeatures: 'ربط مباشر عبر UniFi Network API لقائمة الأجهزة، QoS، وإحصائيات الشبكة.'
   }
 ];
 
@@ -475,6 +496,62 @@ class Zte5gClient {
   }
 }
 
+// ---------- Nokia FastMile 5G CGI JSON Driver ----------
+class NokiaFastMileClient {
+  constructor(host) {
+    this.baseUrl = cleanBaseUrl(host);
+  }
+
+  async getTelemetry() {
+    const r = await fetch(`${this.baseUrl}/fastmile_radio_status_web_app.cgi`, { signal: AbortSignal.timeout(3500) });
+    const j = await r.json();
+    const cell4 = (j.cell_LTE_stats_cfg && j.cell_LTE_stats_cfg[0]?.stat) || {};
+    const cell5 = (j.cell_5G_stats_cfg && j.cell_5G_stats_cfg[0]?.stat) || {};
+    const nrrsrp = parseNum(cell5.RSRPCurrent);
+    const nrsinr = parseNum(cell5.SNRCurrent);
+    const rsrp = parseNum(cell4.RSRPCurrent);
+    const sinr = parseNum(cell4.SNRCurrent);
+    const is5G = nrrsrp !== null;
+    return {
+      timestamp: Date.now(),
+      driver: 'nokia_fastmile',
+      connected: true,
+      is5G,
+      networkBadge: is5G ? '5G (Nokia FastMile)' : '4G LTE (Nokia)',
+      qualityScore: is5G ? Math.max(10, Math.min(100, Math.round(((nrsinr ?? 10) + 5) / 30 * 100))) : 65,
+      device: { name: 'Nokia FastMile 5G', model: 'Nokia FastMile 5G' },
+      rf: { band4G: cell4.Band || '', pci: cell4.PhysicalCellID || cell5.PhysicalCellID || '', rsrp, sinr, nrrsrp, nrsinr }
+    };
+  }
+}
+
+// ---------- Huawei Mesh / AX3 HarmonyOS JSON Driver ----------
+class HuaweiHarmonyClient {
+  constructor(host) {
+    this.baseUrl = cleanBaseUrl(host);
+  }
+
+  async getTelemetry() {
+    const r = await fetch(`${this.baseUrl}/api/system/deviceinfo`, { signal: AbortSignal.timeout(3000) });
+    const info = await r.json();
+    return {
+      timestamp: Date.now(),
+      driver: 'huawei_harmony_ax',
+      connected: true,
+      is5G: false,
+      networkBadge: info.DeviceName || 'Huawei HarmonyOS',
+      qualityScore: 90,
+      device: {
+        name: info.DeviceName || 'Huawei Mesh / AX3',
+        model: info.DeviceName || 'Huawei AX3',
+        software: info.SoftwareVersion || '',
+        serial: info.SerialNumber || ''
+      },
+      rf: {}
+    };
+  }
+}
+
 // ---------- TP-Link Probe & Gateway Adapter ----------
 class TpLinkClient {
   constructor(host, password = '') {
@@ -522,16 +599,32 @@ async function detectRouterFamily(host = 'http://192.168.8.1') {
     }
   } catch {}
 
-  // 2. Brovi / Huawei HarmonyOS JSON API
+  // 2. Brovi / Huawei HarmonyOS JSON API (AX3 / Mesh / Brovi)
   try {
     const r = await fetch(`${base}/api/system/deviceinfo`, { signal: AbortSignal.timeout(2200) });
     if (r.ok) {
       const info = await r.json().catch(() => null);
       if (info && info.DeviceName) {
-        const cat = SUPPORTED_ROUTERS_CATALOG.find((c) => c.id === 'brovi_zowee');
+        const isBrovi = /h155|h158|h153|zowee|brovi/i.test(info.DeviceName);
+        const cat = SUPPORTED_ROUTERS_CATALOG.find((c) => c.id === (isBrovi ? 'brovi_zowee' : 'huawei_harmony_ax'));
         return {
-          reachable: true, host: base, driverId: 'brovi_zowee', brand: cat.brand, model: info.DeviceName,
-          level: cat.level, levelAr: cat.levelAr, coveragePct: cat.coveragePct, protocol: 'Brovi / HarmonyOS JSON API', features: cat.features
+          reachable: true, host: base, driverId: cat.id, brand: cat.brand, model: info.DeviceName,
+          level: cat.level, levelAr: cat.levelAr, coveragePct: cat.coveragePct, protocol: cat.protocol, features: cat.features
+        };
+      }
+    }
+  } catch {}
+
+  // 2b. Nokia FastMile 5G CGI JSON
+  try {
+    const r = await fetch(`${base}/fastmile_radio_status_web_app.cgi`, { signal: AbortSignal.timeout(2200) });
+    if (r.ok) {
+      const j = await r.json().catch(() => null);
+      if (j && (j.cell_5G_stats_cfg || j.cell_LTE_stats_cfg)) {
+        const cat = SUPPORTED_ROUTERS_CATALOG.find((c) => c.id === 'nokia_fastmile');
+        return {
+          reachable: true, host: base, driverId: 'nokia_fastmile', brand: 'Nokia', model: 'Nokia FastMile 5G',
+          level: cat.level, levelAr: cat.levelAr, coveragePct: cat.coveragePct, protocol: cat.protocol, features: cat.features
         };
       }
     }
@@ -628,6 +721,8 @@ module.exports = {
   UPCOMING_ROUTERS_ROADMAP,
   MikroTikClient,
   OpenWrtClient,
+  NokiaFastMileClient,
+  HuaweiHarmonyClient,
   Zte5gClient,
   TpLinkClient,
   detectRouterFamily,

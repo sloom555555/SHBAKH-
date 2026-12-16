@@ -1037,6 +1037,57 @@
     } catch (e) { notify(e.message, 'error'); }
   });
 
+  document.getElementById('m-apex-gameroute')?.addEventListener('click', async (ev) => {
+    const b = ev.currentTarget; b.disabled = true;
+    notify('جاري قياس سيرفرات الألعاب...', 'info');
+    try {
+      const r = await api.getGamesPing();
+      const g = r.games || {};
+      const rows = (g.rows || []).map((x) => `<div class="row-item" style="font-size:12px"><span>${x.game}</span><strong class="mono">${x.ok ? x.avgMs + 'ms' : '—'}</strong></div>`).join('');
+      openModal('GameRoute™ — سيرفرات الألعاب', `<div style="display:flex;flex-direction:column;gap:6px"><div class="banner banner-ok">${g.recommendation || ''}</div>${rows}</div>`);
+    } catch (e) { notify(e.message, 'error'); }
+    finally { b.disabled = false; }
+  });
+
+  document.getElementById('m-apex-intruder')?.addEventListener('click', async () => {
+    try {
+      const r = await api.getIntruderScan();
+      const sc = r.scan || {};
+      const rows = [...(sc.unknowns || []).map((d) => ({ ...d, u: true })), ...(sc.trusted || []).map((d) => ({ ...d, u: false }))].map((d) => `
+        <div class="row-item" style="font-size:11.5px">
+          <span>${d.name} (${d.connectionBadge})</span>
+          <span class="tag ${d.u ? 'tag-danger' : 'tag-success'}">${d.u ? 'غير معتمد' : 'موثوق'}</span>
+        </div>`).join('');
+      openModal('NetGuard™ — كاشف المتطفلين', `<div style="display:flex;flex-direction:column;gap:6px"><div class="banner ${sc.unknownCount ? 'banner-warn' : 'banner-ok'}">${sc.verdict || ''}</div>${rows}</div>`);
+    } catch (e) { notify(e.message, 'error'); }
+  });
+
+  document.getElementById('m-apex-leak')?.addEventListener('click', async () => {
+    try {
+      const r = await api.getLeakCheck();
+      const l = r.leak || {};
+      const rows = (l.checks || []).map((c) => `<div class="row-item" style="font-size:11.5px"><span>${c.title}</span><span class="tag ${c.ok ? 'tag-success' : 'tag-warning'}">${c.ok ? 'سليم' : 'إصلاح'}</span></div>`).join('');
+      openModal(`LeakShield™ (${l.score ?? 0}%)`, `<div style="display:flex;flex-direction:column;gap:6px">${rows}</div>`);
+    } catch (e) { notify(e.message, 'error'); }
+  });
+
+  document.getElementById('m-apex-help')?.addEventListener('click', () => {
+    const items = [
+      ['تسريع النت والألعاب (PulseEngine™)', 'يقيس البنق والإشارة فعلياً ويختار أسرع DNS ويضبط الألعاب بدون قطع النت.'],
+      ['DualMesh™ (تقوية الراوترين)', 'يضبط قنوات الواي فاي 6 بدون تعارض بين الراوتر الأساسي والمقوي (تحديث 2 ثانية).'],
+      ['GameRoute™ (سيرفرات الألعاب)', 'يفحص بنق البحرين ودبي وأوروبا ويخبرك بأفضل سيرفر تلعب عليه الآن.'],
+      ['NetGuard™ (كاشف المتطفلين)', 'يكشف الأجهزة الغريبة المتصلة بالراوتر الأساسي أو المقوي.'],
+      ['TowerLock™ (موجّه الراوتر)', 'يعرض جودة 5G بالزمن الحقيقي لتحديد أقوى مكان للراوتر.'],
+      ['PingGuard™ (كاشف اللاق)', 'يكشف الجهاز الذي يسحب السرعة ويسبب ارتفاع البنق الآن.'],
+      ['LeakShield™ (فحص التسرب)', 'يفحص IPv6 و DNS وجدار الحماية وصحة http://shbakh و http://my.shbakh.'],
+      ['RouterCore™ (تعدد الراوترات)', 'قائمة الـ 9 عائلات المدعومة ومستوى الدعم لكل راوتر (كامل/متوسط/قليل).'],
+      ['زر الطوارئ الآمن', 'يعيد الراوتر لطبيعته الصافية بدون فورمات وبدون مسح الواي فاي.'],
+      ['الدومينات المختصرة', 'http://shbakh (الإدارة برمز) • http://shbakh/download (تحميل APK) • http://my.shbakh (بوابة العائلة).']
+    ];
+    const html = items.map(([t, d]) => `<div class="row-item" style="flex-direction:column;align-items:stretch;gap:3px"><strong style="font-size:12px">${t}</strong><div class="card-sub">${d}</div></div>`).join('');
+    openModal('دليل شرح كل المميزات والأزرار', `<div style="display:flex;flex-direction:column;gap:6px">${html}</div>`);
+  });
+
   async function init() {
     const d = await api.bootstrap();
     state.serverInfo = d.serverInfo;
