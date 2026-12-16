@@ -1472,16 +1472,17 @@
     const supported = [
       ['Huawei 5G CPE (H122-373 / H112 / B818)', 'دعم كامل 100%', 'tag-success', 'قفل ترددات 5G/4G + جدار عتادي + DualMesh + NAT + SMS + جدولة'],
       ['Brovi / Zowee 5G CPE 5 (H155-381 / H158)', 'دعم كامل 95%', 'tag-success', 'قراءة 5G + قفل الترددات + Wi-Fi 6 + Open NAT + الأجهزة + إعادة التشغيل'],
+      ['MikroTik RouterOS v7 (REST API)', 'دعم كامل 90%', 'tag-success', 'REST API: موارد + LTE/5G + DHCP + Queues + إعادة التشغيل (عبر الكمبيوتر)'],
+      ['OpenWrt & GL.iNet (Flint 2 / Spitz AX)', 'دعم متوسط 85%', 'tag-accent', 'uBUS JSON-RPC: لوحة + أجهزة + إعادة تشغيل + توافق SQM (عبر الكمبيوتر)'],
       ['ZTE 5G CPE (MC801A / MC888 / MC889)', 'دعم متوسط 75%', 'tag-accent', 'قراءة إشارة 5G/4G + قفل ترددات GoForm + الأجهزة + إعادة التشغيل (عبر الكمبيوتر)'],
       ['TP-Link 5G & Archer (NX200 / AX55 / MR600)', 'دعم متوسط 60%', 'tag-accent', 'كشف تلقائي + DualMesh + أجهزة + إعادة تشغيل + PulseEngine (عبر الكمبيوتر)'],
       ['أي راوتر منزلي / ألياف (Universal Mode)', 'دعم قليل 35%', 'tag-neutral', 'PulseEngine للبنق + DNS + AdBlock + NovaPortal my.shbakh (عبر الكمبيوتر)']
     ];
     const upcoming = [
-      ['MikroTik RouterOS v7 (REST API)', 'دعم كامل قريباً'],
-      ['OpenWrt & GL.iNet (Flint 2 / Spitz AX)', 'دعم كامل قريباً'],
       ['Nokia FastMile 5G (3.1 / 3.2)', 'دعم متوسط قريباً'],
       ['OPPO 5G CPE (T1a / T2)', 'دعم متوسط قريباً'],
-      ['Huawei AX3 / Mesh 3 (HarmonyOS)', 'دعم متوسط قريباً']
+      ['Huawei AX3 / Mesh 3 (HarmonyOS)', 'دعم متوسط قريباً'],
+      ['ASUS ROG / RT-AX (ASUSWRT Merlin)', 'دعم كامل قريباً']
     ];
     const sHtml = supported.map(([n, lv, cls, d]) => `
       <div class="row-item" style="flex-direction:column;align-items:stretch;gap:3px">
@@ -1562,6 +1563,13 @@
       await rGet('/api/monitoring/status').catch(() => '');
       const routerMs = Math.round(performance.now() - r0);
       const netRes = await measureInternetMs(6);
+      const dnsPresets = [
+        { id: 'stc', lbl: 'STC الرياض', p: '84.235.6.55', s: '84.235.57.230' },
+        { id: 'q9', lbl: 'Quad9 الخليج', p: '9.9.9.9', s: '149.112.112.112' },
+        { id: 'cf', lbl: 'Cloudflare', p: '1.1.1.1', s: '1.0.0.1' },
+        { id: 'auto', lbl: 'تلقائي الراوتر', p: '', s: '' }
+      ];
+      const dnsBtns = dnsPresets.map((d) => `<button class="btn btn-sm" data-aqdns="${d.id}" style="flex:1">${d.lbl}</button>`).join('');
       openModal('قياس بنق الجوال الحي — SHBAKH Mobile Ping', `
         <div style="display:flex; flex-direction:column; gap:7px">
           <div class="row-item"><span>استجابة الراوتر (Wi-Fi LAN)</span><strong class="mono">${routerMs} ms</strong></div>
@@ -1571,7 +1579,28 @@
           <div class="banner ${netRes.loss === 0 && (netRes.avg || 999) <= 120 ? 'banner-ok' : 'banner-warn'}">
             ${netRes.loss > 0 ? 'يوجد فقد حزم في الواي فاي — جرّب الاقتراب من الراوتر أو تفعيل MaxRange™ في DualMesh' : 'اتصال الجوال مستقر وسليم بدون فقد حزم!'}
           </div>
-        </div>`);
+          <div class="card-sub" style="margin-top:4px">تبديل سريع لـ DNS الراوتر مباشرة من الجوال:</div>
+          <div style="display:flex; gap:5px; flex-wrap:wrap">${dnsBtns}</div>
+        </div>`, (b) => {
+          b.querySelectorAll('[data-aqdns]').forEach((el) => {
+            el.onclick = async () => {
+              const pick = dnsPresets.find((x) => x.id === el.dataset.aqdns);
+              el.disabled = true;
+              try {
+                const dXml = await rGet('/api/dhcp/settings');
+                const gw = getTag(dXml, 'DhcpIPAddress') || '192.168.8.1';
+                const mask = getTag(dXml, 'DhcpLanNetmask') || '255.255.255.0';
+                const start = getTag(dXml, 'DhcpStartIPAddress') || '192.168.8.100';
+                const end = getTag(dXml, 'DhcpEndIPAddress') || '192.168.8.200';
+                const homeurl = getTag(dXml, 'homeurl') || 'homerouter.cpe';
+                const custom = !!pick.p;
+                await rPost('/api/dhcp/settings', `<?xml version="1.0" encoding="UTF-8"?><request><DhcpIPAddress>${gw}</DhcpIPAddress><DhcpLanNetmask>${mask}</DhcpLanNetmask><DhcpStatus>1</DhcpStatus><DhcpStartIPAddress>${start}</DhcpStartIPAddress><DhcpEndIPAddress>${end}</DhcpEndIPAddress><DhcpLeaseTime>86400</DhcpLeaseTime><DnsStatus>${custom ? '0' : '1'}</DnsStatus><PrimaryDns>${custom ? pick.p : gw}</PrimaryDns><SecondaryDns>${custom ? pick.s : gw}</SecondaryDns><homeurl>${escXml(homeurl)}</homeurl></request>`);
+                notify(`تم ضبط DNS الراوتر إلى ${pick.lbl} بنجاح!`, 'success');
+                closeModal();
+              } catch (err) { notify(err.message, 'error'); el.disabled = false; }
+            };
+          });
+        });
     } catch (e) { notify(e.message, 'error'); }
     finally { btn.disabled = false; }
   });

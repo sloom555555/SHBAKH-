@@ -3300,6 +3300,12 @@
           </div>
         </div>`).join('');
 
+      const wd = pg.watchdog || {};
+      const spikesHtml = (wd.spikes || []).length
+        ? `<div class="card-sub" style="margin-top:6px">سجل ارتفاعات البنق المرصودة تلقائياً (أعلى من ${wd.thresholdMs || 65}ms)</div>` +
+          wd.spikes.slice(0, 5).map((sp) => `<div class="row-item" style="font-size:11.5px"><span>${escapeHtml(sp.culprit)}</span><span class="mono">${sp.ispMs ?? '--'}ms • ${new Date(sp.ts).toLocaleTimeString('en-GB')}</span></div>`).join('')
+        : `<div class="card-sub">لم يُرصد أي ارتفاع بنق حاد في الخلفية (المتوسط: ${wd.stats?.avg ?? '--'}ms).</div>`;
+
       openModal('درع طيف البنق — PingGuard Live™', `
         <div style="display:flex; flex-direction:column; gap:8px">
           <div class="row-item">
@@ -3310,6 +3316,7 @@
             ? `<div class="banner banner-warn">تنبيه: الجهاز "${escapeHtml(pg.topHog.name)}" يسحب حالياً ${pg.topHog.totalMbps} Mbps (${pg.topHog.viaSecondaryRouter ? 'عبر المقوي' : 'الأساسي'})</div>`
             : `<div class="banner banner-ok">لا يوجد جهاز يسحب سرعة عالية حالياً — الشبكة صافية للألعاب!</div>`}
           <div class="row-list">${rows || '<div class="card-sub">لا توجد أجهزة نشطة</div>'}</div>
+          ${spikesHtml}
           <button class="btn btn-primary btn-sm" id="pg-gaming-btn">تفعيل وضع الألعاب (إيقاف التحديثات الخلفية بكل الشبكة)</button>
         </div>
       `, (bodyEl) => {

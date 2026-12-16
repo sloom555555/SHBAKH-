@@ -1,4 +1,4 @@
-# شَبَكَة — SHBAKH Apex v7.6
+# شَبَكَة — SHBAKH Apex v8.0
 
 **منصة ذكية متكاملة لإدارة راوترات 5G/4G والشبكة المنزلية، تحسين البنق والألعاب بدون قطع للاتصال، حجب الإعلانات والتطبيقات، مع تطبيق كمبيوتر (Windows)، واجهة جوال (`http://shbakh` برمز)، تحميل مباشر للتطبيق (`http://shbakh/download`)، بوابة عائلية (`http://my.shbakh`)، وتطبيق أندرويد مستقل يعمل حتى والكمبيوتر مطفأ.**
 
@@ -48,6 +48,8 @@
 | :--- | :--- | :---: | :---: | :--- | :--- |
 | **Huawei 5G CPE / HiLink** | `H122-373`, `H112-370`, `H112-372`, `B818-263`, `B535`, `B525` | **دعم كامل** | **100%** | HiLink SCRAM-SHA256 / XML | 5G/4G RF، قفل الترددات، الجدار العتادي (IP/URL/MAC)، DualMesh Wi-Fi 6، Open NAT/DMZ/UPnP، DHCP DNS، IPv4-Only APN، الجدولة الزمنية، SMS، إعادة التشغيل |
 | **Brovi / Zowee 5G CPE 5** | `H155-381`, `H155-382`, `H158-381`, `H153-381 (CPE 5s)` | **دعم كامل** | **95%** | Brovi SCRAM + Harmony JSON Hybrid | 5G/4G RF، قفل الترددات، DualMesh Wi-Fi 6، الأجهزة المتصلة، Open NAT، DHCP DNS، الجدار العتادي، إعادة التشغيل |
+| **MikroTik RouterOS v7** *(جديد v8.0)* | `hAP ax²`, `hAP ax³`, `RB5009`, `Chateau 5G ax`, `L009` | **دعم كامل** | **90%** | RouterOS v7 REST API (`/rest/*`) | قراءة الموارد وإشارة LTE/5G، أجهزة DHCP، إدارة Simple Queues، إعادة التشغيل + حزمة SHBAKH الكاملة |
+| **OpenWrt & GL.iNet** *(جديد v8.0)* | `Flint 2`, `Spitz AX`, `Beryl AX`, `OpenWrt 23+` | **دعم متوسط** | **85%** | uBUS JSON-RPC (`/ubus`) & LuCI | معلومات النظام واللوحة، أجهزة الشبكة (`HostHints`)، إعادة التشغيل + توافق SQM CAKE وحزمة SHBAKH |
 | **ZTE 5G CPE Series** | `MC801A`, `MC801A1`, `MC888`, `MC888 Pro`, `MC889`, `MU5001` | **دعم متوسط** | **75%** | ZTE GoForm HTTP JSON (SHA-256) | قراءة إشارة 5G/4G (`NR-RSRP/SINR/PCI/Band`)، قفل الترددات (`SET_LOCK_BAND`)، عرض الأجهزة، حالة الواي فاي، إعادة التشغيل + كافة تقنيات الكمبيوتر (`PulseEngine`, `DNS`, `AdBlock`, `NovaPortal`) |
 | **TP-Link 5G & Archer** | `Archer NX200`, `NX510v`, `Deco X50-5G`, `Archer AX55 / AX73`, `MR600` | **دعم متوسط** | **60%** | TP-Link WebUI HTTP / Gateway Adapter | كشف تلقائي، فحص الحالة والأجهزة، خطة منع التداخل `DualMesh`، إعادة التشغيل + كافة تقنيات الكمبيوتر (`PulseEngine`, `PingGuard`, `DNS`, `AdBlock`, `NovaPortal`) |
 | **Universal (أي راوتر منزلي / ألياف)** | `STC / Mobily / Zain Fiber ONT`, `ASUS`, `Linksys`, `D-Link`, `Netgear` | **دعم قليل** | **35%** | Universal Gateway + PC Suite | دعم أساسي من جهة الراوتر مع تشغيل كامل لتقنيات الكمبيوتر: `PulseEngine™`، `Bufferbloat`، أسرع `DNS`، تحسين كرت ويندوز، مانع الإعلانات، حظر برامج الكمبيوتر، وبوابة `my.shbakh` |
@@ -72,11 +74,10 @@
 
 | العائلة / الشركة | الموديلات المستهدفة | مستوى الدعم المتوقع | الإصدار المستهدف | أبرز المميزات المخطط لها |
 | :--- | :--- | :---: | :---: | :--- |
-| **MikroTik RouterOS v7** | `hAP ax²`, `hAP ax³`, `RB5009`, `Chateau 5G ax` | **دعم كامل (قريباً)** | `v8.0` | تحكم كامل عبر REST API + تفعيل `CAKE SQM` لإلغاء Bufferbloat نهائياً + حظر الأجهزة والـ DNS |
-| **OpenWrt & GL.iNet** | `Flint 2`, `Spitz AX`, `Beryl AX`, `OpenWrt 23+` | **دعم كامل (قريباً)** | `v8.0` | ربط مباشر بـ `LuCI/ubus` + `SQM CAKE` + `AdGuard Home` + `WireGuard` للألعاب |
 | **Nokia FastMile 5G** | `FastMile 5G 3.1`, `FastMile 5G 3.2`, `Receiver` | **دعم متوسط (قريباً)** | `v8.1` | قراءة إشارة 5G/4G التفصيلية، `TowerLock AI™`، قائمة الأجهزة، وإعادة التشغيل |
 | **OPPO 5G CPE** | `OPPO 5G CPE T1a`, `OPPO 5G CPE T2` | **دعم متوسط (قريباً)** | `v8.1` | قراءة إشارة 5G، عرض الأجهزة، إعدادات الواي فاي، وإعادة التشغيل |
 | **Huawei Mesh / HarmonyOS** | `AX3`, `AX3 Pro`, `Mesh 3`, `Mesh 7`, `WS5200` | **دعم متوسط (قريباً)** | `v8.2` | مزامنة قنوات `DualMesh Shield™` وحظر الأجهزة مباشرة مع الراوتر الأساسي |
+| **ASUS ROG / RT-AX** | `RT-AX86U Pro`, `GT-AX6000`, `RT-AX58U`, `ZenWiFi` | **دعم كامل (قريباً)** | `v8.3` | Adaptive QoS للألعاب، حظر الأجهزة، قياس الشبكة، وإعادة التشغيل |
 
 ---
 
@@ -115,7 +116,7 @@ node android-app/build-apk.js
 
 ### 3. الدومينات والروابط داخل الشبكة المحلية (بدون أرقام IP أو منافذ!)
 - **الدومين الرئيسي للإدارة (برمز PIN / كلمة مرور):** `http://shbakh` (يفتح لوحة الجوال تلقائياً من الجوال واللوحة الكاملة من الكمبيوتر)
-- **تحميل تطبيق الأندرويد المباشر (`.APK`):** `http://shbakh/download`
+- **تحميل تطبيق الأندرويد المباشر (`.APK`):** `http://shbakh/download` (أو صفحة التثبيت: `http://shbakh/get`)
 - **بوابة العائلة (`NovaPortal™` — بدون رمز إداري):** `http://my.shbakh`
 - **الرابط المحلي الاحتياطي على الكمبيوتر:** `http://127.0.0.1:3888`
 

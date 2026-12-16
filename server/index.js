@@ -19,17 +19,21 @@ const { runSmartTune } = require('./smartTuner');
 const {
   DUALMESH_PROFILES,
   TowerLockEngine,
+  PingWatchdog,
   runPulseBufferbloatTest,
   scanForSecondaryRouters,
   applyDualMeshProfile,
   getPingGuardSnapshot
 } = require('./shbakhTech');
 const {
+  MikroTikClient,
+  OpenWrtClient,
   Zte5gClient,
   detectRouterFamily,
   getRouterCatalogPayload
 } = require('./routerAdapters');
 const towerLock = new TowerLockEngine();
+let pingWatchdog = null;
 let lastDetectedRouter = null;
 let portal80Listening = false;
 let portal80Error = null;
@@ -372,6 +376,12 @@ const server = http.createServer(async (req, res) => {
       return sendJson(res, 200, { ok: true, token });
     }
 
+    if ((pathname === '/get' || pathname === '/get/') && req.method === 'GET') {
+      const html = `<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>تحميل تطبيق SHBAKH</title><style>body{margin:0;background:#0b0f17;color:#e5e7eb;font-family:Segoe UI,Tahoma,sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh;padding:18px}.card{max-width:420px;width:100%;background:#111827;border:1px solid #1f2937;border-radius:16px;padding:22px;text-align:center}h1{font-size:20px;margin:10px 0 6px}p{font-size:13px;color:#9ca3af;line-height:1.6}.btn{display:block;padding:12px 16px;border-radius:10px;text-decoration:none;font-weight:700;margin-top:10px}.primary{background:#2563eb;color:#fff}.ghost{background:#1f2937;color:#e5e7eb}</style></head><body><div class="card"><img src="/icon.svg" style="width:62px;height:62px;border-radius:14px"><h1>شَبَكَة — SHBAKH Apex v8.0</h1><p>حمّل تطبيق الأندرويد المستقل (يعمل مع الراوتر حتى والكمبيوتر مطفأ)، أو افتح لوحة التحكم عبر المتصفح برمز الدخول.</p><a class="btn primary" href="/download">تحميل تطبيق الأندرويد (.APK) الآن</a><a class="btn ghost" href="http://shbakh">فتح لوحة التحكم (برمز PIN)</a><a class="btn ghost" href="http://my.shbakh">فتح بوابة العائلة (my.shbakh)</a></div></body></html>`;
+      res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' });
+      return res.end(html);
+    }
+
     if ((pathname === '/download' || pathname === '/download/' || pathname === '/apk' || pathname === '/download/SHBAKH-Android.apk') && req.method === 'GET') {
       if (!fs.existsSync(APK_FILE_PATH)) {
         res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
@@ -648,7 +658,7 @@ const server = http.createServer(async (req, res) => {
       return sendJson(res, 200, {
         ok: true,
         serverInfo: {
-          version: '7.6',
+          version: '8.0',
           localIp,
           pcHealth,
           port: activePort,
@@ -1464,7 +1474,19 @@ const server = http.createServer(async (req, res) => {
 
     if (pathname === '/api/apex/pingguard' && req.method === 'GET') {
       const snap = await getPingGuardSnapshot(huawei, secondaryRouter);
-      return sendJson(res, 200, { ok: true, pingGuard: snap });
+      return sendJson(res, 200, {
+        ok: true,
+        pingGuard: {
+          ...snap,
+          watchdog: pingWatchdog ? pingWatchdog.getSummary() : null
+        }
+      });
+    }
+
+    if (pathname === '/api/apex/pingguard/config' && req.method === 'POST') {
+      const body = await readJsonBody(req);
+      const summary = pingWatchdog ? pingWatchdog.setConfig(body) : null;
+      return sendJson(res, 200, { ok: true, watchdog: summary });
     }
 
     // ==================== SHBAKH ROUTERCORE™ MULTI-ROUTER & REPORTCARD™ ====================
@@ -1491,24 +1513,32 @@ const server = http.createServer(async (req, res) => {
 
     if (pathname === '/api/routers/driver' && req.method === 'POST') {
       const body = await readJsonBody(req);
-      const allowed = ['auto', 'huawei_hilink', 'brovi_zowee', 'zte_5g', 'tplink', 'universal'];
+      const allowed = ['auto', 'huawei_hilink', 'brovi_zowee', 'mikrotik_ros7', 'openwrt_glinet', 'zte_5g', 'tplink', 'universal'];
       if (body.driver && allowed.includes(body.driver)) store.data.router.driver = body.driver;
       if (body.host) store.data.router.host = body.host;
+      if (body.username) store.data.router.username = body.username;
       if (body.password) store.data.router.password = body.password;
       store.save();
       lastDetectedRouter = await detectRouterFamily(store.data.router.host).catch(() => lastDetectedRouter);
-      let ztePreview = null;
-      if (store.data.router.driver === 'zte_5g' || lastDetectedRouter?.driverId === 'zte_5g') {
-        try {
+      let driverPreview = null;
+      const effDrv = store.data.router.driver === 'auto' ? lastDetectedRouter?.driverId : store.data.router.driver;
+      try {
+        if (effDrv === 'zte_5g') {
           const z = new Zte5gClient(store.data.router.host, store.data.router.password);
           await z.login().catch(() => {});
-          ztePreview = await z.getTelemetry().catch(() => null);
-        } catch {}
-      }
+          driverPreview = await z.getTelemetry().catch(() => null);
+        } else if (effDrv === 'mikrotik_ros7') {
+          const mk = new MikroTikClient(store.data.router.host, store.data.router.username, store.data.router.password);
+          driverPreview = await mk.getTelemetry().catch(() => null);
+        } else if (effDrv === 'openwrt_glinet') {
+          const ow = new OpenWrtClient(store.data.router.host, store.data.router.username || 'root', store.data.router.password);
+          driverPreview = await ow.getTelemetry().catch(() => null);
+        }
+      } catch {}
       return sendJson(res, 200, {
         ok: true,
         routerCatalog: getRouterCatalogPayload(store.data.router.driver || 'auto', lastDetectedRouter),
-        ztePreview
+        driverPreview
       });
     }
 
@@ -1855,6 +1885,10 @@ async function startServer(customPort) {
   pcBlocker.startProcessGuard();
   autoGameGuard.start();
   sceneScheduler.start();
+  if (!pingWatchdog) {
+    pingWatchdog = new PingWatchdog(huawei, secondaryRouter, broadcast);
+    pingWatchdog.start();
+  }
   if (store.data.secondaryRouter?.enabled) {
     secondaryRouter.connectAndProbe().catch(() => {});
   }
@@ -1900,9 +1934,9 @@ async function startServer(customPort) {
     server.listen(activePort, '0.0.0.0', () => {
       const localIp = getLocalLanIp();
       console.log('====================================================');
-      console.log('  SHBAKH Apex v7.6 Control Engine Running');
+      console.log('  SHBAKH Apex v8.0 Control Engine Running');
       console.log(`  Main Admin    : http://shbakh  (PIN Protected | Local: http://127.0.0.1:${activePort})`);
-      console.log(`  Android APK   : http://shbakh/download`);
+      console.log(`  Android APK   : http://shbakh/download  (Install Hub: http://shbakh/get)`);
       console.log(`  Member Portal : http://my.shbakh  (or http://${localIp}:${activePort}/me)`);
       console.log(`  DNS Filter(53): ${dnsRes.running ? 'ACTIVE on ' + localIp + ':53' : 'INACTIVE (' + dnsRes.error + ')'}`);
       console.log('====================================================');

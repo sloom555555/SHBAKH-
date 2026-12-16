@@ -378,9 +378,91 @@ async function getPingGuardSnapshot(huawei, secondaryRouter) {
   };
 }
 
+class PingWatchdog {
+  constructor(huawei, secondaryRouter, broadcast) {
+    this.huawei = huawei;
+    this.secondaryRouter = secondaryRouter;
+    this.broadcast = broadcast;
+    this.enabled = true;
+    this.thresholdMs = 65;
+    this.history = [];
+    this.spikes = [];
+    this.timer = null;
+  }
+
+  start() {
+    if (this.timer) return;
+    this.timer = setInterval(() => this.sample().catch(() => {}), 18000);
+    this.timer.unref();
+  }
+
+  setConfig({ enabled, thresholdMs } = {}) {
+    if (enabled !== undefined) this.enabled = !!enabled;
+    if (thresholdMs !== undefined) {
+      const n = parseInt(thresholdMs, 10);
+      if (!isNaN(n) && n >= 20 && n <= 300) this.thresholdMs = n;
+    }
+    return this.getSummary();
+  }
+
+  async sample() {
+    if (!this.enabled) return null;
+    const [lanMs, ispMs, gameMeMs] = await Promise.all([
+      tcpRttOnce('192.168.8.1', 80, 900),
+      tcpRttOnce('84.235.6.55', 53, 1400),
+      tcpRttOnce('185.25.183.52', 27031, 1800)
+    ]);
+    const pt = { ts: Date.now(), lanMs, ispMs, gameMeMs };
+    this.history.push(pt);
+    if (this.history.length > 40) this.history.shift();
+
+    if ((ispMs !== null && ispMs >= this.thresholdMs) || (lanMs !== null && lanMs >= 20)) {
+      const devices = await this.huawei.getDevices().catch(() => []);
+      const top = devices
+        .filter((d) => d.active)
+        .map((d) => ({
+          name: d.displayName || d.hostname || d.ip,
+          totalMbps: +(((d.downKbps || 0) + (d.upKbps || 0)) / 1000).toFixed(2),
+          router: d.viaSecondaryRouter ? 'المقوي' : 'الأساسي'
+        }))
+        .sort((a, b) => b.totalMbps - a.totalMbps)[0] || null;
+      const ev = {
+        ts: Date.now(),
+        lanMs,
+        ispMs,
+        gameMeMs,
+        culprit: top && top.totalMbps >= 0.8 ? `${top.name} (${top.totalMbps} Mbps • ${top.router})` : 'ضغط مؤقت من البرج/الشبكة'
+      };
+      this.spikes.unshift(ev);
+      if (this.spikes.length > 15) this.spikes.length = 15;
+      try { this.broadcast && this.broadcast('pingguard-spike', ev); } catch {}
+    }
+    return pt;
+  }
+
+  getSummary() {
+    const valid = this.history.map((h) => h.ispMs).filter((v) => v !== null && v !== undefined);
+    const stats = valid.length
+      ? {
+          min: Math.min(...valid),
+          max: Math.max(...valid),
+          avg: +(valid.reduce((a, b) => a + b, 0) / valid.length).toFixed(1)
+        }
+      : { min: null, max: null, avg: null };
+    return {
+      enabled: this.enabled,
+      thresholdMs: this.thresholdMs,
+      stats,
+      history: this.history.slice(-30),
+      spikes: this.spikes.slice(0, 8)
+    };
+  }
+}
+
 module.exports = {
   DUALMESH_PROFILES,
   TowerLockEngine,
+  PingWatchdog,
   runPulseBufferbloatTest,
   scanForSecondaryRouters,
   applyDualMeshProfile,
